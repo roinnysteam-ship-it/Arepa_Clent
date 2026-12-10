@@ -34,10 +34,10 @@ Los paquetes futuros se crean cuando exista una implementación concreta; no se 
 - ModuleCategory.java: categorías PVP, OPTIMIZATION, VISUAL, INVENTORY, UTILITIES, AREPITA, SETTINGS y HUD.
 - Module.java: identidad, descripción, categoría y ciclo de activación; el estado cambia solo si el hook termina correctamente.
 - ModuleManager.java: registro único, búsqueda, filtrado por categoría y consulta de módulos activos.
-- ModuleConfigStore.java: persistencia JSON versionada de estados habilitados, validación completa antes de aplicar, rollback ante fallos de hooks y reemplazo atómico del archivo cuando está disponible.
+- ModuleConfigStore.java: persistencia JSON versionada de estados habilitados; valida el documento antes de aplicar cambios, rechaza versiones fraccionarias, intenta rollback ante fallos de hooks y usa reemplazo atómico cuando está disponible.
 - CoordinatesHudModule.java y FpsHudModule.java: módulos de coordenadas y FPS, activos por defecto y conmutables de forma independiente.
 - HudRenderer.java: renderizado centralizado con HudRenderCallback para Minecraft 1.21.1 / Fabric API 0.116.19; respeta la opción de ocultar el HUD vanilla.
-- Pruebas JUnit 5 para registro, categorías, ciclo de vida y almacenamiento de configuración, incluido rollback de estados.
+- Pruebas JUnit 5 para registro, categorías, ciclo de vida y almacenamiento de configuración, incluidas validación de JSON, versiones fraccionarias y rollback.
 
 ## Pendiente
 
