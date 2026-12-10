@@ -5,9 +5,9 @@ Cliente Fabric para Minecraft 1.21.1, con identidad venezolana y herramientas le
 ## Entorno objetivo
 - Java: 21
 - Minecraft: 1.21.1
-- Fabric Loader: 0.16.10
-- Fabric Loom: 1.9.2
-- Gradle Wrapper: 8.11.1
+- Fabric Loader: 0.20.1 (entorno de compilación)
+- Fabric Loom: 1.12 (última línea compatible con Gradle 8)
+- Gradle Wrapper: 8.14.8
 - Fabric API: 0.115.6+1.21.1
 
 ## Compilar en Windows (VS Code)
@@ -20,7 +20,7 @@ Abre la carpeta raíz del proyecto en VS Code. En la terminal integrada ejecuta:
 
 El JAR se genera en `build/libs/`.
 
-No necesitas instalar Gradle globalmente. La primera ejecución del Wrapper necesita conexión a Internet para descargar Gradle 8.11.1 y las dependencias. Después de una compilación correcta, puedes probar:
+No necesitas instalar Gradle globalmente. La primera ejecución del Wrapper necesita conexión a Internet para descargar Gradle 8.14.8 y las dependencias. Después de una compilación correcta, puedes probar:
 
 ```bat
 .\gradlew.bat --offline build
@@ -29,7 +29,7 @@ No necesitas instalar Gradle globalmente. La primera ejecución del Wrapper nece
 El modo offline solo funciona si las dependencias necesarias ya están en la caché local.
 
 ## Compilación verificada
-El repositorio incluye Gradle Wrapper 8.11.1 (`gradlew` y `gradlew.bat`). No necesitas instalar Gradle globalmente.
+El repositorio incluye Gradle Wrapper 8.14.8 (`gradlew` y `gradlew.bat`). No necesitas instalar Gradle globalmente.
 
 En Windows:
 
