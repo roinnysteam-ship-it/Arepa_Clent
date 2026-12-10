@@ -35,7 +35,9 @@ Los paquetes futuros se crean cuando exista una implementación concreta; no se 
 - Module.java: identidad, descripción, categoría, ciclo de activación y registro ordenado de ajustes tipados con IDs únicos.
 - ModuleManager.java: registro único, búsqueda, filtrado por categoría y consulta de módulos activos.
 - ModuleConfigStore.java: schema 2 persiste estados y ajustes booleanos, numéricos y colores ARGB. Lee/migra schema 1 (estados booleanos), valida todo antes de aplicar, rechaza versiones fraccionarias y valores inválidos, intenta rollback de ajustes y estados ante fallos de hooks, y usa reemplazo atómico cuando está disponible.
-- CoordinatesHudModule.java y FpsHudModule.java: módulos de coordenadas y FPS, activos por defecto y conmutables de forma independiente.
+- CoordinatesHudModule.java y FpsHudModule.java: módulos de coordenadas y FPS, activos por defecto; cada uno expone ajustes de escala y color ARGB.
+- ArepaHudScreen.java: permite activar/desactivar módulos y cambiar valores booleanos, numéricos y colores con controles cíclicos; la persistencia se realiza al guardar la configuración.
+- HudRenderer.java: aplica la escala y el color configurados al dibujar coordenadas y FPS.
 - HudRenderer.java: renderizado centralizado con HudRenderCallback para Minecraft 1.21.1 / Fabric API 0.116.19; respeta la opción de ocultar el HUD vanilla.
 - Pruebas JUnit 5 para registro, categorías, ciclo de vida, validación de ajustes, persistencia de valores, migración schema 1, JSON inválido y rollback.
 
@@ -50,4 +52,4 @@ Los paquetes futuros se crean cuando exista una implementación concreta; no se 
 
 ## Primeros widgets HUD
 
-Los ajustes booleanos, numéricos y de color ya tienen un contrato tipado y persistencia JSON. Los widgets iniciales todavía no consumen controles visuales para modificar esas propiedades; falta conectarlos a la interfaz y al renderizado.
+Los ajustes booleanos, numéricos y de color tienen contrato tipado, persistencia JSON y controles cíclicos iniciales. Los widgets de coordenadas y FPS consumen sus escalas y colores. Aún falta el editor visual para arrastrar, redimensionar y ajustar transparencias.
