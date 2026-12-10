@@ -1,12 +1,12 @@
 package com.arepa.client;
 
+import com.arepa.client.module.Module;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
 /**
- * Primera pantalla funcional de Arepa Client.
- * Se mantiene ligera para no interferir con el rendimiento en PvP.
+ * Pantalla inicial de Arepa Client con el estado de los módulos registrados.
  */
 public final class ArepaHudScreen extends Screen {
     public ArepaHudScreen() {
@@ -19,26 +19,44 @@ public final class ArepaHudScreen extends Screen {
 
         int centerX = this.width / 2;
         int centerY = this.height / 2;
+        Module coordinates = ArepaClient.MODULES.get("coordinates").orElse(null);
+        String coordinatesStatus = coordinates == null
+                ? "No registrado"
+                : coordinates.isEnabled() ? "ACTIVADO" : "DESACTIVADO";
 
         context.drawCenteredTextWithShadow(
                 this.textRenderer,
                 Text.literal("AREPA CLIENT"),
                 centerX,
-                centerY - 35,
+                centerY - 48,
                 0xFFFFD43B
         );
         context.drawCenteredTextWithShadow(
                 this.textRenderer,
-                Text.literal("HUD en desarrollo"),
+                Text.literal("Módulos registrados: " + ArepaClient.MODULES.size()),
                 centerX,
-                centerY - 10,
+                centerY - 20,
                 0xFFFFFFFF
         );
         context.drawCenteredTextWithShadow(
                 this.textRenderer,
-                Text.literal("Pulsa ESC para volver al juego"),
+                Text.literal("Coordenadas: " + coordinatesStatus),
                 centerX,
-                centerY + 20,
+                centerY,
+                0xFF55D6FF
+        );
+        context.drawCenteredTextWithShadow(
+                this.textRenderer,
+                Text.literal("F8: activar/desactivar coordenadas"),
+                centerX,
+                centerY + 24,
+                0xFFFFD43B
+        );
+        context.drawCenteredTextWithShadow(
+                this.textRenderer,
+                Text.literal("ESC o Shift derecho para volver al juego"),
+                centerX,
+                centerY + 48,
                 0xFFB8C7D9
         );
 
