@@ -2,47 +2,43 @@
 
 ## Objetivo
 
-Mantener el cliente modular, configurable y ligero para Minecraft 1.21.1, Fabric y Java 21. La lógica de cada módulo debe permanecer separada de las pantallas y del renderizado del HUD.
+Mantener el cliente modular, configurable y ligero para Minecraft 1.21.1, Fabric y Java 21. La lógica de los módulos se separa de las pantallas y del renderizado.
 
-## Estructura objetivo
+## Estructura actual
 
     src/main/java/com/arepa/client/
-    ├── ArepaClient.java       # Punto de entrada Fabric
-    ├── core/                  # Inicialización y servicios compartidos
-    ├── module/                # Contrato, categorías y registro
-    │   └── impl/              # Implementaciones concretas
-    ├── config/                # Configuración, perfiles y persistencia
-    ├── hud/                   # Widgets y renderizado del HUD
-    ├── ui/                    # Pantallas, ClickGUI y editor visual
-    ├── arepita/               # Mascota, animaciones e interacción
-    └── util/                  # Utilidades reutilizables
+    ├── ArepaClient.java
+    ├── ArepaHudScreen.java
+    └── module/
+        ├── Module.java
+        ├── ModuleCategory.java
+        ├── ModuleManager.java
+        └── impl/
+            └── CoordinatesHudModule.java
 
 ## Reglas de arquitectura
 
-1. **Separación:** los módulos no dibujan directamente dentro de las pantallas de configuración. El HUD consume su estado y lo presenta.
-2. **Registro único:** ModuleManager registra módulos por un identificador estable y evita IDs duplicados.
-3. **Configuración independiente:** cada módulo tendrá sus propios ajustes; los perfiles guardarán y restaurarán esos valores.
-4. **Sin dependencias innecesarias:** preferir APIs de Minecraft/Fabric y Java antes que bibliotecas pesadas.
-5. **Rendimiento:** evitar trabajo costoso por tick y renderizados cuando un módulo esté desactivado o no sea visible.
-6. **Compatibilidad:** mantener Minecraft 1.21.1, Fabric y Java 21 hasta que exista una razón probada para cambiar.
+1. **Separación:** Module define identidad y ciclo de vida; las implementaciones concretas contienen el comportamiento específico.
+2. **Registro único:** ModuleManager registra módulos por identificador estable y evita IDs duplicados.
+3. **Estado fiable:** si falla un callback de activación/desactivación, Module restaura el estado anterior.
+4. **Configuración independiente:** cada módulo tendrá sus propios ajustes; los perfiles guardarán y restaurarán esos valores.
+5. **Rendimiento:** los módulos desactivados deben salir pronto del callback de renderizado.
+6. **Compatibilidad:** mantener Minecraft 1.21.1, Fabric y Java 21 mientras no exista una razón probada para cambiar.
 7. **Legitimidad:** limitarse a HUD, visualización, comodidad y personalización; no implementar cheats.
 
 ## Base implementada
 
-- `ArepaClient.java`: punto de entrada Fabric y atajo Right Shift para abrir/cerrar la pantalla inicial.
-- `ArepaHudScreen.java`: pantalla inicial no pausante, todavía provisional.
-- `module/ModuleCategory.java`: siete categorías oficiales.
-- `module/Module.java`: identidad, descripción, categoría y ciclo de activación. Si un callback falla, restaura el estado previo.
+- `ArepaClient.java`: inicializa el registro, registra Coordenadas HUD y los atajos Shift derecho/F8.
+- `ArepaHudScreen.java`: pantalla no pausante que muestra el número de módulos y el estado de Coordenadas HUD.
+- `module/Module.java`: identidad, descripción, categoría y ciclo de activación con rollback.
 - `module/ModuleManager.java`: registro por ID, búsqueda, filtrado por categoría y consulta de módulos activos.
-- `ModuleTest` y `ModuleManagerTest`: pruebas de transiciones, rollback ante errores, IDs duplicados, consultas y listas inmutables.
+- `module/impl/CoordinatesHudModule.java`: dibuja XYZ en pantalla mientras está activado.
+- `ModuleTest` y `ModuleManagerTest`: pruebas automatizadas de ciclo de vida y registro.
 
 ## Pendiente
 
-- Conectar el registro al inicializador Fabric y registrar los primeros módulos reales.
-- Implementar configuración JSON validada y perfiles.
-- Construir widgets HUD y editor visual.
-- Diseñar la interfaz de configuración y las opciones individuales de cada módulo.
-- Implementar Arepita con animaciones e interacciones variadas.
-- Probar el mod dentro de Minecraft 1.21.1; una compilación CI no sustituye una prueba en juego.
-
-La estructura es incremental: no se crean clases vacías para todos los paquetes hasta que cada sistema vaya a implementarse.
+- Configuración JSON persistente, validación y perfiles.
+- Opciones individuales para posición, color, tamaño y transparencia de cada HUD.
+- Más módulos visuales y pantalla de gestión interactiva.
+- Mascota Arepita con animaciones e interacciones variadas.
+- Prueba manual dentro de Minecraft 1.21.1; CI no sustituye esa prueba.
