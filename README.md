@@ -20,37 +20,39 @@ Windows (VS Code o terminal):
 
 ```bat
 .\gradlew.bat clean build
-.\gradlew.bat test
 ```
 
 Linux/macOS:
 
 ```sh
 ./gradlew clean build
-./gradlew test
 ```
 
-La tarea `build` ya ejecuta las pruebas; `test` permite ejecutarlas por separado. El JAR se genera en `build/libs/`.
+La tarea build ejecuta las pruebas unitarias y genera el JAR en build/libs/. Para ejecutar solo las pruebas:
+
+```sh
+./gradlew test
+```
 
 ## Cimientos implementados
 
 - Entry point Fabric y tecla Right Shift para abrir la pantalla inicial.
-- Registro central `ModuleManager`, accesible desde `ArepaClient.getModuleManager()`.
-- Contrato `Module` con transición de estado segura ante fallos en los hooks.
-- Persistencia JSON versionada en `config/arepa-client.json` para estados habilitados.
+- Registro central ModuleManager, accesible desde ArepaClient.getModuleManager().
+- Módulos HUD de coordenadas XYZ y FPS, con activación independiente.
+- Contrato Module con transición de estado segura ante fallos en los hooks.
+- Persistencia JSON versionada en config/arepa-client.json para estados habilitados.
 - Carga al iniciar y guardado al cerrar; el guardado usa un archivo temporal y reemplazo atómico cuando está disponible.
-- Pruebas JUnit para registro, categorías, ciclo de vida y persistencia.
+- Carga transaccional: si falla un hook durante la restauración, se intenta revertir el estado previo.
+- Pruebas JUnit para registro, categorías, ciclo de vida y persistencia, incluido rollback de carga.
 
 ## Pendiente
 
-- Ajustes tipados por módulo, perfiles múltiples e importación/exportación.
+- Ajustes tipados por módulo y perfiles múltiples.
 - Editor HUD con posiciones, colores, escalas y transparencias configurables.
 - Más widgets HUD y una interfaz ClickGUI completa.
-- Mascota Arepita, animaciones e interacción.
-- ClickGUI y experiencia visual completa.
 - Mascota Arepita, animaciones e interacción.
 - Prueba de arranque y funcionamiento dentro de un cliente Minecraft real.
 
 ## Licencia
 
-`fabric.mod.json` declara `All-Rights-Reserved`. No se ha elegido una licencia abierta para el proyecto; no debe asumirse permiso para reutilizar o redistribuir su código.
+fabric.mod.json declara All-Rights-Reserved. No se ha elegido una licencia abierta para el proyecto; no debe asumirse permiso para reutilizar o redistribuir su código.
