@@ -164,3 +164,12 @@ Una revisión del árbol y de los archivos fuente encontró que varias notas ant
 - ArepaClient carga al iniciar y guarda al cerrar. Los módulos funcionales deben registrarse antes de llamar a load para que sus estados se restauren.
 - JUnit cubre restauración, IDs desconocidos, versión no compatible, JSON inválido y ausencia del archivo.
 - Limitación actual: todavía no persiste ajustes tipados, posiciones HUD ni perfiles múltiples; tampoco hay módulos concretos registrados.
+
+
+## Primeros módulos HUD implementados
+
+- `coordinates_hud`: muestra XYZ del jugador.
+- `fps_hud`: muestra FPS actuales.
+- Ambos se registran durante `onInitializeClient` antes de cargar `arepa-client.json`; por tanto, la persistencia básica puede restaurar su estado habilitado/deshabilitado.
+- `HudRenderer` dibuja los widgets mediante `HudRenderCallback`, no desde las clases de módulo, manteniendo separación entre lógica y presentación.
+- Posición, color, escala y visibilidad por mundo todavía requieren ajustes tipados/editor; no están expuestos en la interfaz aún.
