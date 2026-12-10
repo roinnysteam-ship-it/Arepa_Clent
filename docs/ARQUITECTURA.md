@@ -29,16 +29,20 @@ Mantener el cliente modular, configurable y ligero para Minecraft 1.21.1, Fabric
 
 ## Base implementada
 
-- module/ModuleCategory.java: las siete categorías oficiales.
-- module/Module.java: identidad, descripción, categoría y ciclo de activación.
-- module/ModuleManager.java: registro, búsqueda y filtrado de módulos.
+- `ArepaClient.java`: punto de entrada Fabric y atajo Right Shift para abrir/cerrar la pantalla inicial.
+- `ArepaHudScreen.java`: pantalla inicial no pausante, todavía provisional.
+- `module/ModuleCategory.java`: siete categorías oficiales.
+- `module/Module.java`: identidad, descripción, categoría y ciclo de activación. Si un callback falla, restaura el estado previo.
+- `module/ModuleManager.java`: registro por ID, búsqueda, filtrado por categoría y consulta de módulos activos.
+- `ModuleTest` y `ModuleManagerTest`: pruebas de transiciones, rollback ante errores, IDs duplicados, consultas y listas inmutables.
 
 ## Pendiente
 
-- Conectar el registro al inicializador Fabric.
-- Crear los primeros módulos reales.
-- Implementar configuración JSON y perfiles.
+- Conectar el registro al inicializador Fabric y registrar los primeros módulos reales.
+- Implementar configuración JSON validada y perfiles.
 - Construir widgets HUD y editor visual.
-- Añadir pruebas automatizadas para el registro y los cambios de estado.
+- Diseñar la interfaz de configuración y las opciones individuales de cada módulo.
+- Implementar Arepita con animaciones e interacciones variadas.
+- Probar el mod dentro de Minecraft 1.21.1; una compilación CI no sustituye una prueba en juego.
 
 La estructura es incremental: no se crean clases vacías para todos los paquetes hasta que cada sistema vaya a implementarse.
