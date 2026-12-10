@@ -11,11 +11,11 @@ Encontrar referencias públicas que ayuden a construir una base Fabric client-si
 Repositorio: https://github.com/roinnysteam-ship-it/Arepa_Clent
 Rama revisada: `main`
 
-La estructura actual contiene configuración Gradle/Fabric, workflow de GitHub Actions, Gradle Wrapper 8.11.1, inicializador y pantalla inicial, abstracción de módulos (`Module`), `ModuleCategory` y `ModuleManager`, metadata Fabric y traducciones. El registro de módulos todavía no está conectado al inicializador; tampoco hay persistencia JSON, HUD editor ni ClickGUI completos.
+La estructura actual contiene configuración Gradle/Fabric, workflow de GitHub Actions, Gradle Wrapper 8.14.8, inicializador y pantalla inicial, abstracción de módulos (`Module`), `ModuleCategory` y `ModuleManager`, metadata Fabric y traducciones. El registro de módulos todavía no está conectado al inicializador; tampoco hay persistencia JSON, HUD editor ni ClickGUI completos.
 
 Hallazgos de construcción:
-- Minecraft 1.21.1, Java 21, Yarn 1.21.1+build.3, Fabric Loader 0.16.10, Fabric API 0.115.6+1.21.1 y Loom 1.9.2.
-- El workflow actual usa el Gradle Wrapper 8.11.1 incluido y completó correctamente `clean build` con Java 21 en el run https://github.com/roinnysteam-ship-it/Arepa_Clent/actions/runs/48562690719 (run #19, commit `50d5ccff990cbe69f296012c3d568c9987142bd0`).
+- Minecraft 1.21.1, Java 21, Yarn 1.21.1+build.3, Fabric Loader 0.20.1, Fabric API 0.116.19+1.21.1 y Loom 1.12.
+- El workflow actual usa el Gradle Wrapper 8.14.8 incluido y completó correctamente `clean build` con Java 21 en el run https://github.com/roinnysteam-ship-it/Arepa_Clent/actions/runs/48562690719 (run #19, commit `50d5ccff990cbe69f296012c3d568c9987142bd0`).
 - Ese run subió un artefacto JAR. Esto confirma compilación en CI para ese commit; no confirma todavía que el mod se haya probado dentro de Minecraft.
 - El Gradle Wrapper sí está presente: `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar` y `gradle/wrapper/gradle-wrapper.properties`. El README documenta el uso del Wrapper en Windows y Linux/macOS; no hace falta una instalación global de Gradle.
 - `build.gradle` contenía una regla para empaquetar `LICENSE`, pero el archivo no existe. Se ha retirado esa regla inoperante; `fabric.mod.json` mantiene `All-Rights-Reserved`. La licencia abierta o los términos de distribución siguen pendientes de decisión antes de publicar el proyecto.
@@ -67,13 +67,13 @@ https://docs.fabricmc.net/
 1. Mantener Minecraft 1.21.1 y Java 21.
 2. No añadir EasyGUI, qLibs ni otra biblioteca de UI en esta etapa.
 3. Mantener el proyecto pequeño hasta terminar la base y comprobar la ejecución real.
-4. Mantener el Gradle Wrapper 8.11.1 verificado para que Windows/VS Code y CI usen la misma versión sin instalación global.
+4. Mantener el Gradle Wrapper 8.14.8 verificado para que Windows/VS Code y CI usen la misma versión sin instalación global.
 5. Mantener CI como comprobación automática, pero distinguir siempre entre compilación CI y prueba dentro del juego.
 6. Antes de distribuir el JAR, elegir y añadir una licencia explícita para Arepa Client y revisar los avisos de terceros.
 
 ## Estado de las decisiones y próximos pasos
 
-La compilación reproducible por CI ya está consolidada con Gradle Wrapper 8.11.1 y Java 21. El siguiente trabajo es conectar el gestor de módulos, añadir persistencia de configuración y después construir el pipeline HUD y el editor. La prueba de arranque en cliente Minecraft real sigue pendiente. No afirmar que el mod funciona en juego hasta completar esa prueba.
+La compilación reproducible por CI ya está consolidada con Gradle Wrapper 8.14.8 y Java 21. El siguiente trabajo es conectar el gestor de módulos, añadir persistencia de configuración y después construir el pipeline HUD y el editor. La prueba de arranque en cliente Minecraft real sigue pendiente. No afirmar que el mod funciona en juego hasta completar esa prueba.
 
 
 ## Investigación adicional: HUD, rendimiento y comunidad
@@ -83,9 +83,9 @@ Revisión complementaria: 2026-12-10.
 ### API exacta de HUD para nuestra versión
 
 - La documentación oficial de Fabric para Minecraft 1.21.1 enseña `HudRenderCallback` como punto de entrada de renderizado del HUD: https://github.com/FabricMC/fabric-docs/blob/main/versions/1.21.1/develop/rendering/hud.md.
-- La documentación Javadoc de la dependencia exacta del proyecto, Fabric API `0.115.6+1.21.1`, confirma `HudRenderCallback.EVENT` y la firma con `DrawContext` y `RenderTickCounter`: https://maven.fabricmc.net/docs/fabric-api-0.115.6%2B1.21.1/net/fabricmc/fabric/api/client/rendering/v1/HudRenderCallback.html.
+- La documentación Javadoc de la dependencia exacta del proyecto, Fabric API `0.116.19+1.21.1`, confirma `HudRenderCallback.EVENT` y la firma con `DrawContext` y `RenderTickCounter`: https://maven.fabricmc.net/docs/fabric-api-0.116.19%2B1.21.1/net/fabricmc/fabric/api/client/rendering/v1/HudRenderCallback.html.
 - En Fabric API `0.116` y documentación de versiones posteriores, `HudRenderCallback` aparece deprecated y se recomienda el nuevo sistema de capas HUD. No debemos copiar ese código nuevo sin actualizar y probar el stack completo.
-- Decisión: para el stack actual (API 0.115.6), usar la API compatible confirmada por su Javadoc exacto. Antes de subir Fabric API a 0.116.x, hacer una tarea de migración separada y compilar/probar el renderizado.
+- Decisión: para Minecraft 1.21.1 usar `HudRenderCallback` con `DrawContext` y `RenderTickCounter`, sabiendo que está deprecated. No migrar a `HudElementRegistry`, que no corresponde a 1.21.1.
 
 ### Buenas prácticas de rendimiento y experiencia
 
@@ -106,8 +106,8 @@ Estas publicaciones son experiencias de usuarios/desarrolladores, no especificac
 
 ### Qué cambia en nuestro plan
 
-1. No cambiar todavía las versiones de Minecraft, Loader, Loom ni Fabric API.
-2. Implementar el HUD propio con la API que corresponde a Fabric API 0.115.6.
+1. Mantener Minecraft 1.21.1, Java 21 y Yarn 1.21.1+build.3; actualizar Loader, Loom, Gradle y Fabric API solo dentro de versiones compatibles con esta rama.
+2. Implementar el HUD propio con `HudRenderCallback` para Minecraft 1.21.1 y documentar su deprecación.
 3. Mantener la lógica y el estado de los módulos fuera del renderizado por frame.
 4. Añadir mediciones y pruebas de rendimiento cuando haya widgets reales; no afirmar que un HUD es "cero impacto" sin medirlo.
 5. Auditar compatibilidad y dependencias de cada mod externo antes de empaquetarlo o recomendarlo como incluido.
