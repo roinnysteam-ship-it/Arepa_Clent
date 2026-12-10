@@ -34,12 +34,15 @@ Mantener el cliente modular, configurable y ligero para Minecraft 1.21.1, Fabric
 - `module/ModuleCategory.java`: categorías PVP, OPTIMIZATION, VISUAL, INVENTORY, UTILITIES, AREPITA, SETTINGS y HUD.
 - `module/Module.java`: identidad, descripción, categoría y ciclo de activación.
 - `module/ModuleManager.java`: registro único, búsqueda, filtrado por categoría y consulta de módulos activos.
+- `config/ModuleConfigStore.java`: persistencia JSON versionada de estados habilitados, validación antes de aplicar y reemplazo atómico del archivo.
+- `ArepaClient.java`: carga de configuración al iniciar y guardado al cerrar el cliente.
+- Pruebas JUnit 5 para registro, ciclo de vida y almacenamiento de configuración.
 - Gradle Wrapper 8.14.8, workflow GitHub Actions y soporte JUnit 5 para pruebas unitarias.
 
 ## Pendiente
 
 - Registrar módulos funcionales en `ModuleManager` (el servicio ya está conectado al entrypoint).
-- Implementar ajustes tipados y persistencia JSON/perfiles.
+- Añadir ajustes tipados por módulo, perfiles múltiples e importación/exportación; la persistencia básica de estados habilitados ya está implementada.
 - Implementar el pipeline HUD con `HudRenderCallback`, `DrawContext` y `RenderTickCounter`, la API correspondiente a Minecraft 1.21.1 aunque esté deprecated desde Fabric API 0.116.
 - Construir widgets HUD, editor visual y ClickGUI.
 - Integrar Arepita (mascota, animaciones e interacción).
