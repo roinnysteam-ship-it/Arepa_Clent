@@ -43,9 +43,10 @@ La tarea `build` ya ejecuta las pruebas; `test` permite ejecutarlas por separado
 
 ## Pendiente
 
-- Primeros módulos HUD funcionales: coordenadas XYZ y FPS, activos por defecto y controlados por el registro central.
 - Ajustes tipados por módulo, perfiles múltiples e importación/exportación.
-- Renderizador HUD inicial con coordenadas y FPS; pendientes editor visual, posiciones/colores configurables y más widgets.
+- Editor HUD con posiciones, colores, escalas y transparencias configurables.
+- Más widgets HUD y una interfaz ClickGUI completa.
+- Mascota Arepita, animaciones e interacción.
 - ClickGUI y experiencia visual completa.
 - Mascota Arepita, animaciones e interacción.
 - Prueba de arranque y funcionamiento dentro de un cliente Minecraft real.
