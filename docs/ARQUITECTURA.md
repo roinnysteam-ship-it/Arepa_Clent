@@ -27,18 +27,25 @@ Mantener el cliente modular, configurable y ligero para Minecraft 1.21.1, Fabric
 6. **Compatibilidad:** mantener Minecraft 1.21.1, Fabric y Java 21 hasta que exista una razón probada para cambiar.
 7. **Legitimidad:** limitarse a HUD, visualización, comodidad y personalización; no implementar cheats.
 
-## Base implementada
+## Base implementada (estado revisado: 2026-12-10)
 
-- module/ModuleCategory.java: las siete categorías oficiales.
-- module/Module.java: identidad, descripción, categoría y ciclo de activación.
-- module/ModuleManager.java: registro, búsqueda y filtrado de módulos.
+- `ArepaClient.java`: entrypoint Fabric, registro de Right Shift y apertura/cierre de `ArepaHudScreen`.
+- `ArepaHudScreen.java`: pantalla inicial básica, no es todavía un ClickGUI.
+- `module/ModuleCategory.java`: categorías PVP, OPTIMIZATION, VISUAL, INVENTORY, UTILITIES, AREPITA, SETTINGS y HUD.
+- `module/Module.java`: identidad, descripción, categoría y ciclo de activación.
+- `module/ModuleManager.java`: registro único, búsqueda, filtrado por categoría y consulta de módulos activos.
+- Gradle Wrapper 8.11.1 y workflow GitHub Actions con compilación CI verificada en Java 21.
 
 ## Pendiente
 
-- Conectar el registro al inicializador Fabric.
-- Crear los primeros módulos reales.
-- Implementar configuración JSON y perfiles.
-- Construir widgets HUD y editor visual.
-- Añadir pruebas automatizadas para el registro y los cambios de estado.
+- Conectar `ModuleManager` al inicializador y registrar módulos reales.
+- Implementar ajustes tipados y persistencia JSON/perfiles.
+- Implementar el pipeline de renderizado HUD usando la API compatible con Fabric API 0.115.6+1.21.1.
+- Construir widgets HUD, editor visual y ClickGUI.
+- Integrar Arepita (mascota, animaciones e interacción).
+- Añadir pruebas automatizadas y probar el cliente de desarrollo dentro de Minecraft.
+- Resolver la licencia de distribución del proyecto; `fabric.mod.json` actualmente declara `All-Rights-Reserved`.
+
+La compilación CI exitosa no sustituye una prueba de ejecución dentro del juego.
 
 La estructura es incremental: no se crean clases vacías para todos los paquetes hasta que cada sistema vaya a implementarse.
