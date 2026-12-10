@@ -3,6 +3,9 @@ package com.arepa.client.config;
 import com.arepa.client.module.Module;
 import com.arepa.client.module.ModuleCategory;
 import com.arepa.client.module.ModuleManager;
+import com.arepa.client.setting.BooleanSetting;
+import com.arepa.client.setting.ColorSetting;
+import com.arepa.client.setting.NumberSetting;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -161,6 +164,105 @@ class ModuleConfigStoreTest {
         assertDoesNotThrow(() -> new ModuleConfigStore(
                 temporaryDirectory.resolve("missing.json"), manager).load());
         assertFalse(module.isEnabled());
+    }
+
+
+    @Test
+    void savesAndRestoresTypedSettings() throws IOException {
+        Path configFile = temporaryDirectory.resolve("settings.json");
+        ModuleManager source = new ModuleManager();
+        ConfigurableModule sourceModule = new ConfigurableModule("hud");
+        source.register(sourceModule);
+        sourceModule.visible.setValue(false);
+        sourceModule.scale.setValue(1.5);
+        sourceModule.tint.setValue(0x80F0C020);
+        sourceModule.setEnabled(true);
+        new ModuleConfigStore(configFile, source).save();
+
+        String json = Files.readString(configFile);
+        assertTrue(json.contains("\\"schemaVersion\\": 2"));
+
+        ModuleManager target = new ModuleManager();
+        ConfigurableModule targetModule = new ConfigurableModule("hud");
+        target.register(targetModule);
+        new ModuleConfigStore(configFile, target).load();
+
+        assertTrue(targetModule.isEnabled());
+        assertFalse(targetModule.visible.getValue());
+        assertEquals(1.5, targetModule.scale.getValue());
+        assertEquals(0x80F0C020, targetModule.tint.getValue());
+    }
+
+    @Test
+    void migratesLegacySchemaOneModuleStatesAndKeepsSettingDefaults() throws IOException {
+        Path configFile = temporaryDirectory.resolve("legacy.json");
+        Files.writeString(configFile, """
+                {
+                  "schemaVersion": 1,
+                  "modules": { "hud": true }
+                }
+                """);
+        ModuleManager manager = new ModuleManager();
+        ConfigurableModule module = new ConfigurableModule("hud");
+        manager.register(module);
+
+        new ModuleConfigStore(configFile, manager).load();
+
+        assertTrue(module.isEnabled());
+        assertTrue(module.visible.getValue());
+        assertEquals(1.0, module.scale.getValue());
+    }
+
+    @Test
+    void rejectsInvalidSettingBeforeChangingAnyValue() throws IOException {
+        Path configFile = temporaryDirectory.resolve("invalid-setting.json");
+        Files.writeString(configFile, """
+                {
+                  "schemaVersion": 2,
+                  "modules": {
+                    "hud": {
+                      "enabled": true,
+                      "settings": { "scale": 9.0 }
+                    }
+                  }
+                }
+                """);
+        ModuleManager manager = new ModuleManager();
+        ConfigurableModule module = new ConfigurableModule("hud");
+        manager.register(module);
+
+        assertThrows(IOException.class, () -> new ModuleConfigStore(configFile, manager).load());
+        assertFalse(module.isEnabled());
+        assertEquals(1.0, module.scale.getValue());
+    }
+
+    @Test
+    void rollsBackSettingsWhenModuleLifecycleFails() throws IOException {
+        Path configFile = temporaryDirectory.resolve("rollback-setting.json");
+        Files.writeString(configFile, """
+                {
+                  "schemaVersion": 2,
+                  "modules": {
+                    "hud": {
+                      "enabled": true,
+                      "settings": { "scale": 1.5 }
+                    }
+                  }
+                }
+                """);
+        ModuleManager manager = new ModuleManager();
+        ConfigurableModule module = new ConfigurableModule("hud") {
+            @Override
+            protected void onEnable() {
+                throw new IllegalStateException("simulated lifecycle failure");
+            }
+        };
+        module.scale.setValue(0.75);
+        manager.register(module);
+
+        assertThrows(IOException.class, () -> new ModuleConfigStore(configFile, manager).load());
+        assertFalse(module.isEnabled());
+        assertEquals(0.75, module.scale.getValue());
     }
 
     private static class TestModule extends Module {
