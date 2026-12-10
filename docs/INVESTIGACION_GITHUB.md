@@ -11,7 +11,7 @@ Encontrar referencias públicas que ayuden a construir una base Fabric client-si
 Repositorio: https://github.com/roinnysteam-ship-it/Arepa_Clent
 Rama revisada: `maintenance/sync-docs-hud-category` (PR #1)
 
-La estructura actual contiene configuración Gradle/Fabric, workflow de GitHub Actions, Gradle Wrapper 8.14.8, inicializador y pantalla inicial, abstracción de módulos (`Module`), `ModuleCategory` y `ModuleManager`, metadata Fabric y traducciones. ModuleManager ya está conectado al entrypoint mediante ArepaClient.getModuleManager(), aunque todavía no registra módulos funcionales. Tampoco hay persistencia JSON, HUD editor ni ClickGUI completos.
+La estructura actual contiene configuración Gradle/Fabric, workflow de GitHub Actions, Gradle Wrapper 8.14.8, inicializador y pantalla inicial, abstracción de módulos (`Module`), `ModuleCategory` y `ModuleManager`, metadata Fabric y traducciones. ModuleManager ya está conectado al entrypoint mediante ArepaClient.getModuleManager(), aunque todavía no registra módulos funcionales. Ya existe persistencia JSON básica de estados habilitados; siguen pendientes ajustes tipados, perfiles, HUD editor y ClickGUI.
 
 Hallazgos de construcción:
 - Minecraft 1.21.1, Java 21, Yarn 1.21.1+build.3, Fabric Loader 0.20.1 (mínimo declarado también actualizado), Fabric API 0.116.19+1.21.1 y Loom 1.12.7.
@@ -153,3 +153,14 @@ Una revisión del árbol y de los archivos fuente encontró que varias notas ant
 - Gradle configura JUnit 5 y useJUnitPlatform().
 - ModuleManagerTest cubre registro/búsqueda, rechazo de IDs duplicados, filtros, snapshots inmutables, hooks idempotentes y fallo de activación.
 - Aún no se registran módulos de ejemplo sin funcionalidad: el siguiente paso es implementar un módulo real y su configuración persistente.
+
+
+## Persistencia de configuración — implementación inicial
+
+- Archivo: config/arepa-client.json dentro del directorio de configuración de Fabric.
+- Esquema versionado (schemaVersion 1) con estados booleanos por ID estable de módulo.
+- La carga valida el documento completo antes de aplicar estados y omite IDs desconocidos para tolerar módulos eliminados o no instalados.
+- El guardado escribe un temporal y reemplaza el archivo final mediante movimiento atómico cuando el sistema de archivos lo permite.
+- ArepaClient carga al iniciar y guarda al cerrar. Los módulos funcionales deben registrarse antes de llamar a load para que sus estados se restauren.
+- JUnit cubre restauración, IDs desconocidos, versión no compatible, JSON inválido y ausencia del archivo.
+- Limitación actual: todavía no persiste ajustes tipados, posiciones HUD ni perfiles múltiples; tampoco hay módulos concretos registrados.
