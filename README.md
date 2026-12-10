@@ -2,13 +2,14 @@
 
 Cliente Fabric para Minecraft 1.21.1, con identidad venezolana y herramientas legítimas de HUD y personalización.
 
-## Entorno objetivo
+## Entorno objetivo y versiones verificadas para la actualización
 - Java: 21
 - Minecraft: 1.21.1
-- Fabric Loader: 0.20.1 (entorno de compilación)
-- Fabric Loom: 1.12 (última línea compatible con Gradle 8)
-- Gradle Wrapper: 8.14.8
-- Fabric API: 0.115.6+1.21.1
+- Yarn mappings: 1.21.1+build.3
+- Fabric Loader (compilación): 0.20.1
+- Fabric Loom: 1.12
+- Gradle Wrapper: 8.14.8 (SHA-256 verificado)
+- Fabric API: 0.116.19+1.21.1
 
 ## Compilar en Windows (VS Code)
 Abre la carpeta raíz del proyecto en VS Code. En la terminal integrada ejecuta:
@@ -28,7 +29,7 @@ No necesitas instalar Gradle globalmente. La primera ejecución del Wrapper nece
 
 El modo offline solo funciona si las dependencias necesarias ya están en la caché local.
 
-## Compilación verificada
+## Compilación
 El repositorio incluye Gradle Wrapper 8.14.8 (`gradlew` y `gradlew.bat`). No necesitas instalar Gradle globalmente.
 
 En Windows:
@@ -45,7 +46,7 @@ En Linux/macOS:
 ./gradlew clean build
 ```
 
-GitHub Actions completó correctamente la compilación y empaquetado del commit `50d5ccff990cbe69f296012c3d568c9987142bd0` con Java 21 y el Wrapper incluido. El artefacto se publicó en la ejecución [#19](https://github.com/roinnysteam-ship-it/Arepa_Clent/actions/runs/48562690719). Esto verifica CI, no una prueba de arranque dentro de Minecraft.
+El commit anterior compiló correctamente en CI. Esta actualización de Gradle, Loom, Loader y Fabric API debe pasar una nueva ejecución de GitHub Actions antes de considerarse verificada. Una compilación CI tampoco sustituye una prueba de arranque dentro de Minecraft.
 
 ## Estado funcional real
 - Implementado: inicializador Fabric, tecla Right Shift, pantalla inicial básica, abstracción `Module`, categorías y `ModuleManager`.
