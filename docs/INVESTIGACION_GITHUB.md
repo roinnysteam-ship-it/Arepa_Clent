@@ -111,3 +111,24 @@ Estas publicaciones son experiencias de usuarios/desarrolladores, no especificac
 3. Mantener la lógica y el estado de los módulos fuera del renderizado por frame.
 4. Añadir mediciones y pruebas de rendimiento cuando haya widgets reales; no afirmar que un HUD es "cero impacto" sin medirlo.
 5. Auditar compatibilidad y dependencias de cada mod externo antes de empaquetarlo o recomendarlo como incluido.
+
+
+## Auditoría preliminar de los 11 mods externos seleccionados
+
+Esta revisión no instala ni empaqueta mods. Confirma que hay builds para 1.21.1 en algunos casos y detecta obligaciones/dependencias que deben resolverse antes de distribuir un paquete. No significa que los 11 estén probados juntos.
+
+- Sodium: hay una rama específica 1.21.1 mantenida; Modrinth muestra builds Fabric 0.8.12–0.8.14 para 1.21.1. Su propia política distingue 1.21.1 como rama mantenida, separada de las ramas actuales. Elegir versión tras revisar compatibilidad con Sodium Extra y el resto del stack. https://github.com/CaffeineMC/sodium/wiki/Support-Policy y https://modrinth.com/mod/sodium/version/89KWO2YP.
+- ImmediatelyFast: existen builds Fabric 1.21.1; la ficha describe optimizaciones de renderizado inmediato, GUI/HUD y batching. Licencia LGPL-3.0-or-later. https://modrinth.com/mod/immediatelyfast/version/1.6.14%2B1.21.1-fabric.
+- Entity Culling: existe build Fabric 1.21.1; licencia tr7zw Protective License. La ficha indica que no se redistribuya el JAR fuera de los canales permitidos por el autor. Tratarlo como descarga externa opcional, no incluir su JAR en nuestro instalador/cliente sin permiso y revisión de licencia. https://modrinth.com/mod/entityculling/version/AaC52CuD.
+- More Culling: licencia GPL-3.0-only, requiere Cloth Config y el autor indica expresamente que no permite fusionar el mod dentro de clientes u otros mods sin permiso. No integrarlo dentro del JAR de Arepa Client. https://modrinth.com/mod/moreculling.
+- ModernFix: la ficha contempla 1.21–1.21.1 y licencia LGPL-3.0-only. Mantener como mod separado y comprobar la build Fabric concreta. https://modrinth.com/mod/modernfix/.
+- Lithium: hay builds específicas para 1.21.1; licencia LGPL-3.0-only. Sus optimizaciones afectan lógica del juego y pueden ser relevantes en cliente/servidor; no prometer mejoras de FPS en todos los equipos. https://modrinth.com/mod/lithium/version/mc1.21.1-0.15.4-fabric.
+- AppleSkin: licencia Unlicense; es mayormente client-side, pero su propia ficha advierte que para mostrar valores exactos de saturación/agotamiento también se necesita en el servidor. https://modrinth.com/mod/appleskin/.
+- Sodium Extra: existe build Fabric 1.21.1; licencia LGPL-3.0-only y es un addon de Sodium, por lo que hay que emparejar versiones compatibles. https://modrinth.com/mod/sodium-extra/version/mc1.21.1-0.9.4%2Bfabric.
+- Mod Menu: cliente Fabric/Quilt, licencia MIT; permite acceder a pantallas de configuración de mods que exponen una. https://modrinth.com/mod/modmenu.
+- Dynamic FPS: existe build Fabric 1.21–1.21.1; licencia MIT; reduce recursos cuando Minecraft está en segundo plano, inactivo o con batería. https://modrinth.com/mod/dynamic-fps/version/nGAANyOn.
+- FerriteCore: pendiente de auditoría exacta de build, dependencias y licencia en la siguiente pasada; no asumir que está validado solo por estar en la lista.
+
+### Decisión de distribución
+
+Los mods externos deben permanecer como dependencias opcionales/descargas separadas, salvo que cada autor permita explícitamente redistribución y se cumplan todas las licencias, avisos y dependencias. No fusionar código ni incluir JARs de terceros en el JAR de Arepa Client por defecto. More Culling y Entity Culling tienen restricciones especialmente importantes. Crear más adelante un manifiesto de versiones compatibles, con enlaces oficiales y dependencias, y probar el conjunto en Minecraft antes de marcarlo como recomendado.
