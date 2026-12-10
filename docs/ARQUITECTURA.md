@@ -34,7 +34,7 @@ Mantener el cliente modular, configurable y ligero para Minecraft 1.21.1, Fabric
 - `module/ModuleCategory.java`: categorías PVP, OPTIMIZATION, VISUAL, INVENTORY, UTILITIES, AREPITA, SETTINGS y HUD.
 - `module/Module.java`: identidad, descripción, categoría y ciclo de activación.
 - `module/ModuleManager.java`: registro único, búsqueda, filtrado por categoría y consulta de módulos activos.
-- Gradle Wrapper 8.11.1 y workflow GitHub Actions con compilación CI verificada en Java 21.
+- Gradle Wrapper 8.14.8 y workflow GitHub Actions con compilación CI verificada en Java 21.
 
 ## Pendiente
 
