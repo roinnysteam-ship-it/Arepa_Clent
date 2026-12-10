@@ -83,6 +83,37 @@ class ModuleConfigStoreTest {
     }
 
     @Test
+    void rollsBackEarlierModulesWhenALifecycleHookFails() throws IOException {
+        Path configFile = temporaryDirectory.resolve("arepa-client.json");
+        Files.writeString(configFile,
+                """
+                {
+                  "schemaVersion": 1,
+                  "modules": {
+                    "first": true,
+                    "broken": true
+                  }
+                }
+                """);
+
+        ModuleManager manager = new ModuleManager();
+        TestModule first = new TestModule("first");
+        Module broken = new TestModule("broken") {
+            @Override
+            protected void onEnable() {
+                throw new IllegalStateException("simulated hook failure");
+            }
+        };
+        manager.register(first);
+        manager.register(broken);
+
+        assertThrows(IOException.class,
+                () -> new ModuleConfigStore(configFile, manager).load());
+        assertFalse(first.isEnabled(), "Earlier module must be rolled back");
+        assertFalse(broken.isEnabled(), "Failing module must retain its previous state");
+    }
+
+    @Test
     void rejectsUnsupportedSchemaVersions() throws IOException {
         Path configFile = temporaryDirectory.resolve("arepa-client.json");
         Files.writeString(configFile,
@@ -108,7 +139,7 @@ class ModuleConfigStoreTest {
         assertFalse(module.isEnabled());
     }
 
-    private static final class TestModule extends Module {
+    private static class TestModule extends Module {
         private TestModule(String id) {
             super(id, id, "Test module", ModuleCategory.HUD, false);
         }
