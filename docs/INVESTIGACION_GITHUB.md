@@ -9,9 +9,9 @@ Encontrar referencias públicas que ayuden a construir una base Fabric client-si
 ## Estado verificado del repositorio Arepa Client
 
 Repositorio: https://github.com/roinnysteam-ship-it/Arepa_Clent
-Rama revisada: `main`
+Rama revisada: `maintenance/sync-docs-hud-category` (PR #1)
 
-La estructura actual contiene configuración Gradle/Fabric, workflow de GitHub Actions, Gradle Wrapper 8.14.8, inicializador y pantalla inicial, abstracción de módulos (`Module`), `ModuleCategory` y `ModuleManager`, metadata Fabric y traducciones. El registro de módulos todavía no está conectado al inicializador; tampoco hay persistencia JSON, HUD editor ni ClickGUI completos.
+La estructura actual contiene configuración Gradle/Fabric, workflow de GitHub Actions, Gradle Wrapper 8.14.8, inicializador y pantalla inicial, abstracción de módulos (`Module`), `ModuleCategory` y `ModuleManager`, metadata Fabric y traducciones. ModuleManager ya está conectado al entrypoint mediante ArepaClient.getModuleManager(), aunque todavía no registra módulos funcionales. Tampoco hay persistencia JSON, HUD editor ni ClickGUI completos.
 
 Hallazgos de construcción:
 - Minecraft 1.21.1, Java 21, Yarn 1.21.1+build.3, Fabric Loader 0.20.1 (mínimo declarado también actualizado), Fabric API 0.116.19+1.21.1 y Loom 1.12.7.
@@ -73,7 +73,7 @@ https://docs.fabricmc.net/
 
 ## Estado de las decisiones y próximos pasos
 
-La compilación reproducible anterior funcionó con Gradle Wrapper 8.11.1 y Java 21. La rama de mantenimiento actualiza a Gradle 8.14.8, Loom 1.12.7, Loader 0.20.1 y Fabric API 0.116.19; queda pendiente confirmar el nuevo stack con CI. El siguiente trabajo es conectar el gestor de módulos, añadir persistencia de configuración y después construir el pipeline HUD y el editor. La prueba de arranque en cliente Minecraft real sigue pendiente. No afirmar que el mod funciona en juego hasta completar esa prueba.
+La compilación anterior en main funcionó con Gradle Wrapper 8.11.1 y Java 21. La rama de mantenimiento actualiza a Gradle 8.14.8, Loom 1.12.7, Loader 0.20.1 y Fabric API 0.116.19. El gestor central ya está conectado al entrypoint y se añadieron pruebas JUnit 5 para registro, categorías, snapshots inmutables y ciclo de vida. La ejecución completa de clean build y test de esta rama debe quedar confirmada por CI. El siguiente trabajo es implementar ajustes tipados y persistencia de configuración; la prueba de arranque dentro de Minecraft sigue pendiente.
 
 
 ## Investigación adicional: HUD, rendimiento y comunidad
@@ -140,7 +140,16 @@ Una revisión del árbol y de los archivos fuente encontró que varias notas ant
 
 - El Gradle Wrapper sí está versionado y la compilación CI #19 terminó en éxito.
 - Ya existen `Module`, `ModuleCategory` y `ModuleManager`; no deben describirse como inexistentes.
-- El gestor todavía no está conectado al entrypoint y no hay módulos concretos registrados.
+- El gestor ya está conectado al entrypoint; todavía no hay módulos funcionales registrados.
 - La pantalla `ArepaHudScreen` es solo una pantalla inicial de prueba, no un editor HUD ni ClickGUI.
 - No existe archivo `LICENSE`; el build no debe intentar empaquetar un archivo inexistente. La metadata conserva `All-Rights-Reserved` hasta decidir los términos de distribución.
-- El éxito de CI confirma compilación y empaquetado, no el arranque ni el comportamiento del mod dentro del juego.
+- Las pruebas unitarias cubren el registro y ciclo de vida básico; CI confirma compilación y empaquetado, no el arranque ni el comportamiento dentro del juego.
+
+
+## Actualización de cimientos — PR #1
+
+- ArepaClient.getModuleManager() expone el registro central único para los subsistemas del cliente; se evita crear gestores paralelos.
+- Module.setEnabled confirma el cambio de estado solo después de que onEnable/onDisable termine. Si el hook lanza una excepción, conserva el estado lógico anterior.
+- Gradle configura JUnit 5 y useJUnitPlatform().
+- ModuleManagerTest cubre registro/búsqueda, rechazo de IDs duplicados, filtros, snapshots inmutables, hooks idempotentes y fallo de activación.
+- Aún no se registran módulos de ejemplo sin funcionalidad: el siguiente paso es implementar un módulo real y su configuración persistente.
