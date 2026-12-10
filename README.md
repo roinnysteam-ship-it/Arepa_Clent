@@ -42,8 +42,9 @@ La tarea build ejecuta las pruebas unitarias y genera el JAR en build/libs/. Par
 - Contrato Module con transición de estado segura ante fallos en los hooks.
 - Persistencia JSON versionada en config/arepa-client.json para estados habilitados.
 - Carga al iniciar y guardado al cerrar; el guardado usa un archivo temporal y reemplazo atómico cuando está disponible.
-- Carga transaccional: si falla un hook durante la restauración, se intenta revertir el estado previo.
-- Pruebas JUnit para registro, categorías, ciclo de vida y persistencia, incluido rollback de carga.
+- Carga transaccional: valida el documento antes de modificar módulos e intenta revertir estados si falla un hook.
+- Validación estricta de schemaVersion entero; rechaza JSON mal formado, versiones fraccionarias y esquemas no compatibles.
+- Pruebas JUnit para registro, categorías, ciclo de vida, persistencia, rollback y entradas JSON inválidas.
 
 ## Pendiente
 
