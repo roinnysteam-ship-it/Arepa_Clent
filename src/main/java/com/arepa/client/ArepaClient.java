@@ -1,6 +1,9 @@
 package com.arepa.client;
 
 import com.arepa.client.config.ModuleConfigStore;
+import com.arepa.client.hud.CoordinatesHudModule;
+import com.arepa.client.hud.FpsHudModule;
+import com.arepa.client.hud.HudRenderer;
 import com.arepa.client.module.ModuleManager;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -37,6 +40,10 @@ public final class ArepaClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        MODULE_MANAGER.register(new CoordinatesHudModule());
+        MODULE_MANAGER.register(new FpsHudModule());
+        HudRenderer.register();
+
         Path configFile = FabricLoader.getInstance().getConfigDir().resolve("arepa-client.json");
         configStore = new ModuleConfigStore(configFile, MODULE_MANAGER);
 
