@@ -7,7 +7,7 @@ Cliente Fabric para Minecraft 1.21.1, con identidad venezolana y herramientas le
 - Minecraft: 1.21.1
 - Yarn mappings: 1.21.1+build.3
 - Fabric Loader (compilación): 0.20.1
-- Fabric Loom: 1.12
+- Fabric Loom: 1.12.7
 - Gradle Wrapper: 8.14.8 (SHA-256 verificado)
 - Fabric API: 0.116.19+1.21.1
 
