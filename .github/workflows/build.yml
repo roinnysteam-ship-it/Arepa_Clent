@@ -22,16 +22,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Set up Gradle 8.11.1
+      - name: Set up Gradle from the checked-in Wrapper
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.11.1'
-      - name: Verify Java and Gradle
+      - name: Verify Java and Gradle Wrapper
         run: |
           java -version
-          gradle --version
+          ./gradlew --version
       - name: Compile and package
-        run: gradle --no-daemon clean build
+        run: ./gradlew --no-daemon clean build
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
