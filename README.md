@@ -43,9 +43,9 @@ La tarea `build` ya ejecuta las pruebas; `test` permite ejecutarlas por separado
 
 ## Pendiente
 
-- Registrar módulos funcionales (todavía no hay módulos concretos).
+- Primeros módulos HUD funcionales: coordenadas XYZ y FPS, activos por defecto y controlados por el registro central.
 - Ajustes tipados por módulo, perfiles múltiples e importación/exportación.
-- Renderizador HUD, widgets y editor visual.
+- Renderizador HUD inicial con coordenadas y FPS; pendientes editor visual, posiciones/colores configurables y más widgets.
 - ClickGUI y experiencia visual completa.
 - Mascota Arepita, animaciones e interacción.
 - Prueba de arranque y funcionamiento dentro de un cliente Minecraft real.
