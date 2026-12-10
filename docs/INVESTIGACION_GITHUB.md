@@ -73,7 +73,7 @@ https://docs.fabricmc.net/
 
 ## Estado de las decisiones y próximos pasos
 
-La compilación reproducible por CI ya está consolidada con Gradle Wrapper 8.14.8 y Java 21. El siguiente trabajo es conectar el gestor de módulos, añadir persistencia de configuración y después construir el pipeline HUD y el editor. La prueba de arranque en cliente Minecraft real sigue pendiente. No afirmar que el mod funciona en juego hasta completar esa prueba.
+La compilación reproducible anterior funcionó con Gradle Wrapper 8.11.1 y Java 21. La rama de mantenimiento actualiza a Gradle 8.14.8, Loom 1.12, Loader 0.20.1 y Fabric API 0.116.19; queda pendiente confirmar el nuevo stack con CI. El siguiente trabajo es conectar el gestor de módulos, añadir persistencia de configuración y después construir el pipeline HUD y el editor. La prueba de arranque en cliente Minecraft real sigue pendiente. No afirmar que el mod funciona en juego hasta completar esa prueba.
 
 
 ## Investigación adicional: HUD, rendimiento y comunidad
