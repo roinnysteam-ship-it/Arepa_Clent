@@ -24,8 +24,12 @@ public abstract class Setting<T> {
     public final T getDefaultValue() { return defaultValue; }
     public final T getValue() { return value; }
 
+    public final T validateValue(T value) {
+        return validate(Objects.requireNonNull(value, "value"));
+    }
+
     public final void setValue(T value) {
-        this.value = validate(Objects.requireNonNull(value, "value"));
+        this.value = validateValue(value);
     }
 
     public final void reset() {
