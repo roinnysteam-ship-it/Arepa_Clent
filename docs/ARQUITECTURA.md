@@ -29,21 +29,21 @@ Mantener el cliente modular, configurable y ligero para Minecraft 1.21.1, Fabric
 
 ## Base implementada (estado revisado: 2026-12-10)
 
-- `ArepaClient.java`: entrypoint Fabric, registro de Right Shift y apertura/cierre de `ArepaHudScreen`.
+- `ArepaClient.java`: entrypoint Fabric, registro de Right Shift, apertura/cierre de `ArepaHudScreen` y acceso al `ModuleManager` central.
 - `ArepaHudScreen.java`: pantalla inicial básica, no es todavía un ClickGUI.
 - `module/ModuleCategory.java`: categorías PVP, OPTIMIZATION, VISUAL, INVENTORY, UTILITIES, AREPITA, SETTINGS y HUD.
 - `module/Module.java`: identidad, descripción, categoría y ciclo de activación.
 - `module/ModuleManager.java`: registro único, búsqueda, filtrado por categoría y consulta de módulos activos.
-- Gradle Wrapper 8.14.8 y workflow GitHub Actions con compilación CI verificada en Java 21.
+- Gradle Wrapper 8.14.8, workflow GitHub Actions y soporte JUnit 5 para pruebas unitarias.
 
 ## Pendiente
 
-- Conectar `ModuleManager` al inicializador y registrar módulos reales.
+- Registrar módulos funcionales en `ModuleManager` (el servicio ya está conectado al entrypoint).
 - Implementar ajustes tipados y persistencia JSON/perfiles.
 - Implementar el pipeline HUD con `HudRenderCallback`, `DrawContext` y `RenderTickCounter`, la API correspondiente a Minecraft 1.21.1 aunque esté deprecated desde Fabric API 0.116.
 - Construir widgets HUD, editor visual y ClickGUI.
 - Integrar Arepita (mascota, animaciones e interacción).
-- Añadir pruebas automatizadas y probar el cliente de desarrollo dentro de Minecraft.
+- Ampliar pruebas automatizadas para configuración y módulos; probar el cliente de desarrollo dentro de Minecraft.
 - Resolver la licencia de distribución del proyecto; `fabric.mod.json` actualmente declara `All-Rights-Reserved`.
 
 La compilación CI exitosa no sustituye una prueba de ejecución dentro del juego.
