@@ -21,3 +21,24 @@ Estas referencias se consultaron para orientar la arquitectura de Arepa Client. 
 - Las licencias se revisan antes de copiar código.
 - No se copian módulos completos de otros clientes ni funciones de combate injustas.
 - Toda integración debe compilar en CI antes de considerarse terminada.
+
+
+## Referencias adicionales: arquitectura de módulos y HUD
+
+### Aura Client
+
+- Repositorio: https://github.com/CookieShualon/aura-client
+- Referencia de diseño para separar `Module` de `HudModule`/`OverlayModule`, recorrer módulos desde un único renderizador HUD y mantener estado/configuración por ID.
+- Su configuración JSON persiste estado habilitado, expansión, posición HUD y valores de ajustes. Su ClickGUI ofrece ajustes booleanos y numéricos.
+- Es una referencia de arquitectura; sus versiones actuales de Loom/Loader no se copian a nuestro stack 1.21.1.
+
+### HudFabric
+
+- Repositorio: https://github.com/abcnova/HudFabric
+- Licencia declarada: MIT (consultar y conservar aviso de copyright si se reutiliza código).
+- Referencia de experiencia de usuario: widgets movibles y escalables, colores, perfiles, restablecimiento individual y exportación/importación de configuración.
+- No se añade como dependencia ni se copia código en esta fase.
+
+### Decisión para Arepa Client
+
+Adoptar los patrones conceptuales, no importar código a ciegas: gestor central, clase especializada para HUD, configuración por ID, editor con límites de pantalla y opciones por widget. Mantener implementación propia y validar cada API contra Fabric API 0.115.6+1.21.1.
