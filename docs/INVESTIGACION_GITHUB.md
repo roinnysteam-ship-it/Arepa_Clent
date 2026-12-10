@@ -11,7 +11,7 @@ Encontrar referencias públicas que ayuden a construir una base Fabric client-si
 Repositorio: https://github.com/roinnysteam-ship-it/Arepa_Clent
 Rama revisada: `maintenance/sync-docs-hud-category` (PR #1)
 
-La estructura actual contiene configuración Gradle/Fabric, workflow de GitHub Actions, Gradle Wrapper 8.14.8, inicializador y pantalla inicial, abstracción de módulos (`Module`), `ModuleCategory` y `ModuleManager`, metadata Fabric y traducciones. ModuleManager ya está conectado al entrypoint mediante ArepaClient.getModuleManager(), aunque todavía no registra módulos funcionales. Ya existe persistencia JSON básica de estados habilitados; siguen pendientes ajustes tipados, perfiles, HUD editor y ClickGUI.
+La estructura actual contiene configuración Gradle/Fabric, workflow de GitHub Actions, Gradle Wrapper 8.14.8, inicializador y pantalla inicial, abstracción de módulos (`Module`), `ModuleCategory` y `ModuleManager`, metadata Fabric y traducciones. ModuleManager ya está conectado al entrypoint mediante ArepaClient.getModuleManager(), y ya registra dos módulos HUD funcionales: coordenadas y FPS. Ya existe persistencia JSON básica de estados habilitados; siguen pendientes ajustes tipados, perfiles, HUD editor y ClickGUI.
 
 Hallazgos de construcción:
 - Minecraft 1.21.1, Java 21, Yarn 1.21.1+build.3, Fabric Loader 0.20.1 (mínimo declarado también actualizado), Fabric API 0.116.19+1.21.1 y Loom 1.12.7.
