@@ -265,6 +265,19 @@ class ModuleConfigStoreTest {
         assertEquals(0.75, module.scale.getValue());
     }
 
+    private static class ConfigurableModule extends Module {
+        private final BooleanSetting visible;
+        private final NumberSetting scale;
+        private final ColorSetting tint;
+
+        private ConfigurableModule(String id) {
+            super(id, id, "Configurable test module", ModuleCategory.HUD, false);
+            visible = registerSetting(new BooleanSetting("visible", "Visible", "", true));
+            scale = registerSetting(new NumberSetting("scale", "Scale", "", 1.0, 0.5, 2.0, 0.25));
+            tint = registerSetting(new ColorSetting("tint", "Tint", "", 0xFFFFFFFF));
+        }
+    }
+
     private static class TestModule extends Module {
         private TestModule(String id) {
             super(id, id, "Test module", ModuleCategory.HUD, false);
