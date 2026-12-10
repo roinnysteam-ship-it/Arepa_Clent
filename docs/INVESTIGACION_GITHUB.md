@@ -11,14 +11,14 @@ Encontrar referencias públicas que ayuden a construir una base Fabric client-si
 Repositorio: https://github.com/roinnysteam-ship-it/Arepa_Clent
 Rama revisada: `main`
 
-La estructura actual contiene configuración Gradle/Fabric, workflow de GitHub Actions, dos clases Java (`ArepaClient` y `ArepaHudScreen`), metadata Fabric y traducciones. Todavía no contiene un sistema de módulos, gestor de configuración, HUD editor ni ClickGUI completos.
+La estructura actual contiene configuración Gradle/Fabric, workflow de GitHub Actions, Gradle Wrapper 8.11.1, inicializador y pantalla inicial, abstracción de módulos (`Module`), `ModuleCategory` y `ModuleManager`, metadata Fabric y traducciones. El registro de módulos todavía no está conectado al inicializador; tampoco hay persistencia JSON, HUD editor ni ClickGUI completos.
 
 Hallazgos de construcción:
 - Minecraft 1.21.1, Java 21, Yarn 1.21.1+build.3, Fabric Loader 0.16.10, Fabric API 0.115.6+1.21.1 y Loom 1.9.2.
-- El workflow actual usa Gradle 8.11.1 y completó correctamente `clean build` en el run https://github.com/roinnysteam-ship-it/Arepa_Clent/actions/runs/48558903323.
+- El workflow actual usa el Gradle Wrapper 8.11.1 incluido y completó correctamente `clean build` con Java 21 en el run https://github.com/roinnysteam-ship-it/Arepa_Clent/actions/runs/48562690719 (run #19, commit `50d5ccff990cbe69f296012c3d568c9987142bd0`).
 - Ese run subió un artefacto JAR. Esto confirma compilación en CI para ese commit; no confirma todavía que el mod se haya probado dentro de Minecraft.
-- No aparece Gradle Wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper`) en el árbol actual. El README solicita `gradle build`, lo que depende de que Gradle esté instalado globalmente.
-- `build.gradle` intenta incluir un archivo `LICENSE` en el JAR, pero no se observa un archivo `LICENSE` en el árbol actual. Conviene resolver la licencia del propio proyecto antes de distribuirlo.
+- El Gradle Wrapper sí está presente: `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar` y `gradle/wrapper/gradle-wrapper.properties`. El README documenta el uso del Wrapper en Windows y Linux/macOS; no hace falta una instalación global de Gradle.
+- `build.gradle` contenía una regla para empaquetar `LICENSE`, pero el archivo no existe. Se ha retirado esa regla inoperante; `fabric.mod.json` mantiene `All-Rights-Reserved`. La licencia abierta o los términos de distribución siguen pendientes de decisión antes de publicar el proyecto.
 
 ## Referencias evaluadas
 
@@ -67,13 +67,13 @@ https://docs.fabricmc.net/
 1. Mantener Minecraft 1.21.1 y Java 21.
 2. No añadir EasyGUI, qLibs ni otra biblioteca de UI en esta etapa.
 3. Mantener el proyecto pequeño hasta terminar la base y comprobar la ejecución real.
-4. Resolver el Gradle Wrapper para que VS Code/Windows pueda compilar sin depender de una instalación global de Gradle.
+4. Mantener el Gradle Wrapper 8.11.1 verificado para que Windows/VS Code y CI usen la misma versión sin instalación global.
 5. Mantener CI como comprobación automática, pero distinguir siempre entre compilación CI y prueba dentro del juego.
 6. Antes de distribuir el JAR, elegir y añadir una licencia explícita para Arepa Client y revisar los avisos de terceros.
 
-## Próximo paso único
+## Estado de las decisiones y próximos pasos
 
-Consolidar una compilación reproducible local/CI con wrapper Gradle, versiones compatibles fijadas y una prueba de arranque del cliente de desarrollo. No empezar aún el ClickGUI ni los módulos.
+La compilación reproducible por CI ya está consolidada con Gradle Wrapper 8.11.1 y Java 21. El siguiente trabajo es conectar el gestor de módulos, añadir persistencia de configuración y después construir el pipeline HUD y el editor. La prueba de arranque en cliente Minecraft real sigue pendiente. No afirmar que el mod funciona en juego hasta completar esa prueba.
 
 
 ## Investigación adicional: HUD, rendimiento y comunidad
@@ -132,3 +132,15 @@ Esta revisión no instala ni empaqueta mods. Confirma que hay builds para 1.21.1
 ### Decisión de distribución
 
 Los mods externos deben permanecer como dependencias opcionales/descargas separadas, salvo que cada autor permita explícitamente redistribución y se cumplan todas las licencias, avisos y dependencias. No fusionar código ni incluir JARs de terceros en el JAR de Arepa Client por defecto. More Culling y Entity Culling tienen restricciones especialmente importantes. Crear más adelante un manifiesto de versiones compatibles, con enlaces oficiales y dependencias, y probar el conjunto en Minecraft antes de marcarlo como recomendado.
+
+
+## Corrección de estado documental — 2026-12-10
+
+Una revisión del árbol y de los archivos fuente encontró que varias notas anteriores estaban desactualizadas. Correcciones:
+
+- El Gradle Wrapper sí está versionado y la compilación CI #19 terminó en éxito.
+- Ya existen `Module`, `ModuleCategory` y `ModuleManager`; no deben describirse como inexistentes.
+- El gestor todavía no está conectado al entrypoint y no hay módulos concretos registrados.
+- La pantalla `ArepaHudScreen` es solo una pantalla inicial de prueba, no un editor HUD ni ClickGUI.
+- No existe archivo `LICENSE`; el build no debe intentar empaquetar un archivo inexistente. La metadata conserva `All-Rights-Reserved` hasta decidir los términos de distribución.
+- El éxito de CI confirma compilación y empaquetado, no el arranque ni el comportamiento del mod dentro del juego.
