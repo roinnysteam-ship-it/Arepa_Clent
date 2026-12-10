@@ -1,0 +1,48 @@
+package com.arepa.client.module;
+
+import java.util.Objects;
+
+/**
+ * Base para los módulos propios de Arepa Client.
+ * No depende de Minecraft para separar la lógica de la UI y del HUD.
+ */
+public abstract class Module {
+    private final String id;
+    private final String name;
+    private final String description;
+    private final ModuleCategory category;
+    private boolean enabled;
+
+    protected Module(String id, String name, String description,
+                     ModuleCategory category, boolean enabledByDefault) {
+        this.id = requireText(id, "id");
+        this.name = requireText(name, "name");
+        this.description = Objects.requireNonNull(description, "description");
+        this.category = Objects.requireNonNull(category, "category");
+        this.enabled = enabledByDefault;
+    }
+
+    public final String getId() { return id; }
+    public final String getName() { return name; }
+    public final String getDescription() { return description; }
+    public final ModuleCategory getCategory() { return category; }
+    public final boolean isEnabled() { return enabled; }
+
+    public final void setEnabled(boolean enabled) {
+        if (this.enabled == enabled) return;
+        this.enabled = enabled;
+        if (enabled) onEnable();
+        else onDisable();
+    }
+
+    protected void onEnable() { }
+    protected void onDisable() { }
+
+    private static String requireText(String value, String fieldName) {
+        Objects.requireNonNull(value, fieldName);
+        if (value.isBlank()) {
+            throw new IllegalArgumentException(fieldName + " no puede estar vacío");
+        }
+        return value;
+    }
+}
