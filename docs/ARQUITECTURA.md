@@ -37,7 +37,7 @@ Mantener el cliente modular, configurable y ligero para Minecraft 1.21.1, Fabric
 - `config/ModuleConfigStore.java`: persistencia JSON versionada de estados habilitados, validación antes de aplicar y reemplazo atómico del archivo.
 - `ArepaClient.java`: carga de configuración al iniciar y guardado al cerrar el cliente.
 - Pruebas JUnit 5 para registro, ciclo de vida y almacenamiento de configuración.
-- Gradle Wrapper 8.14.8, workflow GitHub Actions y soporte JUnit 5 para pruebas unitarias.
+- Gradle Wrapper 8.14.8, workflow GitHub Actions y soporte JUnit Jupiter 5.11.4 / Platform Launcher 1.11.4 para pruebas unitarias.
 
 ## Pendiente
 
