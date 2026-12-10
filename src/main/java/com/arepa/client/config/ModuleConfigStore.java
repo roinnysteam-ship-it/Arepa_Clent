@@ -15,7 +15,9 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -37,8 +39,9 @@ public final class ModuleConfigStore {
     }
 
     /**
-     * Carga primero y valida todo el documento. Un JSON inválido no debe dejar
-     * una parte de los módulos modificada.
+     * Valida el documento completo y aplica los estados como una operación
+     * transaccional: si un hook falla, intenta restaurar todos los estados
+     * anteriores antes de informar del error.
      */
     public void load() throws IOException {
         if (Files.notExists(file)) return;
@@ -65,19 +68,40 @@ public final class ModuleConfigStore {
             throw new IOException("La propiedad 'modules' debe ser un objeto JSON");
         }
 
-        Map<String, Boolean> states = new LinkedHashMap<>();
+        Map<String, Boolean> requestedStates = new LinkedHashMap<>();
         for (Map.Entry<String, JsonElement> entry
                 : modulesElement.getAsJsonObject().entrySet()) {
             JsonElement value = entry.getValue();
             if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isBoolean()) {
                 throw new IOException("El estado del módulo '" + entry.getKey() + "' debe ser booleano");
             }
-            states.put(entry.getKey(), value.getAsBoolean());
+            requestedStates.put(entry.getKey(), value.getAsBoolean());
         }
 
-        for (Map.Entry<String, Boolean> entry : states.entrySet()) {
-            moduleManager.get(entry.getKey())
-                    .ifPresent(module -> module.setEnabled(entry.getValue()));
+        Map<Module, Boolean> previousStates = new LinkedHashMap<>();
+        for (Map.Entry<String, Boolean> entry : requestedStates.entrySet()) {
+            moduleManager.get(entry.getKey()).ifPresent(module ->
+                    previousStates.put(module, module.isEnabled()));
+        }
+
+        List<Map.Entry<Module, Boolean>> changes = new ArrayList<>(previousStates.entrySet());
+        try {
+            for (Map.Entry<String, Boolean> entry : requestedStates.entrySet()) {
+                moduleManager.get(entry.getKey())
+                        .ifPresent(module -> module.setEnabled(entry.getValue()));
+            }
+        } catch (RuntimeException applyFailure) {
+            for (int index = changes.size() - 1; index >= 0; index--) {
+                Map.Entry<Module, Boolean> previous = changes.get(index);
+                try {
+                    previous.getKey().setEnabled(previous.getValue());
+                } catch (RuntimeException rollbackFailure) {
+                    applyFailure.addSuppressed(rollbackFailure);
+                }
+            }
+            throw new IOException(
+                    "No se pudo aplicar la configuración; se intentó restaurar el estado anterior",
+                    applyFailure);
         }
     }
 
