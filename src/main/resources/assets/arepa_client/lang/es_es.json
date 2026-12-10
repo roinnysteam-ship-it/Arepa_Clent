@@ -1,4 +1,5 @@
 {
-  "key.arepa_client.open_hud": "Abrir HUD de Arepa Client",
+  "key.arepa_client.open_hud": "Abrir/cerrar menú de Arepa Client",
+  "key.arepa_client.toggle_coordinates": "Activar/desactivar coordenadas",
   "category.arepa_client.controls": "Arepa Client"
 }
