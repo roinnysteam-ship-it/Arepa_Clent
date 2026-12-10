@@ -180,7 +180,7 @@ class ModuleConfigStoreTest {
         new ModuleConfigStore(configFile, source).save();
 
         String json = Files.readString(configFile);
-        assertTrue(json.contains("\\"schemaVersion\\": 2"));
+        assertTrue(json.contains("\"schemaVersion\": 2"));
 
         ModuleManager target = new ModuleManager();
         ConfigurableModule targetModule = new ConfigurableModule("hud");
