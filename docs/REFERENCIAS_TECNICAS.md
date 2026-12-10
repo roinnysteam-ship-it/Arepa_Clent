@@ -41,4 +41,4 @@ Estas referencias se consultaron para orientar la arquitectura de Arepa Client. 
 
 ### Decisión para Arepa Client
 
-Adoptar los patrones conceptuales, no importar código a ciegas: gestor central, clase especializada para HUD, configuración por ID, editor con límites de pantalla y opciones por widget. Mantener implementación propia y validar cada API contra Fabric API 0.115.6+1.21.1.
+Adoptar los patrones conceptuales, no importar código a ciegas: gestor central, clase especializada para HUD, configuración por ID, editor con límites de pantalla y opciones por widget. Mantener implementación propia y validar cada API contra Fabric API 0.116.19+1.21.1.
