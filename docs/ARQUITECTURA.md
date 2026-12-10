@@ -52,3 +52,12 @@ Mantener el cliente modular, configurable y ligero para Minecraft 1.21.1, Fabric
 La compilación CI exitosa no sustituye una prueba de ejecución dentro del juego.
 
 La estructura es incremental: no se crean clases vacías para todos los paquetes hasta que cada sistema vaya a implementarse.
+
+
+## Primeros widgets HUD
+
+- `hud/CoordinatesHudModule.java`: módulo legítimo de coordenadas XYZ, activo por defecto.
+- `hud/FpsHudModule.java`: módulo de FPS, activo por defecto.
+- `hud/HudRenderer.java`: centraliza el dibujo mediante `HudRenderCallback`; consulta el estado de cada módulo en el registro central y respeta la opción de ocultar HUD de Minecraft.
+- `ArepaClient` registra ambos módulos y el callback antes de cargar la configuración persistida, para que los estados guardados puedan aplicarse a los módulos existentes.
+- El renderizado actual es una primera versión: posiciones y colores están fijos; falta editor HUD y ajustes persistentes por widget.
