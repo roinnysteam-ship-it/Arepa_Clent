@@ -32,16 +32,16 @@ Los paquetes futuros se crean cuando exista una implementación concreta; no se 
 - ArepaClient.java: entrypoint Fabric, registro de Right Shift, acceso al ModuleManager, registro de módulos HUD y carga/guardado de configuración.
 - ArepaHudScreen.java: pantalla inicial básica; todavía no es una ClickGUI.
 - ModuleCategory.java: categorías PVP, OPTIMIZATION, VISUAL, INVENTORY, UTILITIES, AREPITA, SETTINGS y HUD.
-- Module.java: identidad, descripción, categoría y ciclo de activación; el estado cambia solo si el hook termina correctamente.
+- Module.java: identidad, descripción, categoría, ciclo de activación y registro ordenado de ajustes tipados con IDs únicos.
 - ModuleManager.java: registro único, búsqueda, filtrado por categoría y consulta de módulos activos.
-- ModuleConfigStore.java: persistencia JSON versionada de estados habilitados; valida el documento antes de aplicar cambios, rechaza versiones fraccionarias, intenta rollback ante fallos de hooks y usa reemplazo atómico cuando está disponible.
+- ModuleConfigStore.java: schema 2 persiste estados y ajustes booleanos, numéricos y colores ARGB. Lee/migra schema 1 (estados booleanos), valida todo antes de aplicar, rechaza versiones fraccionarias y valores inválidos, intenta rollback de ajustes y estados ante fallos de hooks, y usa reemplazo atómico cuando está disponible.
 - CoordinatesHudModule.java y FpsHudModule.java: módulos de coordenadas y FPS, activos por defecto y conmutables de forma independiente.
 - HudRenderer.java: renderizado centralizado con HudRenderCallback para Minecraft 1.21.1 / Fabric API 0.116.19; respeta la opción de ocultar el HUD vanilla.
-- Pruebas JUnit 5 para registro, categorías, ciclo de vida y almacenamiento de configuración, incluidas validación de JSON, versiones fraccionarias y rollback.
+- Pruebas JUnit 5 para registro, categorías, ciclo de vida, validación de ajustes, persistencia de valores, migración schema 1, JSON inválido y rollback.
 
 ## Pendiente
 
-- Ajustes tipados (booleanos, números, colores, teclas y opciones) y perfiles múltiples.
+- Ajustes de teclas y opciones enumeradas, y perfiles múltiples.
 - Editor HUD con posiciones, tamaños, escalas, colores y transparencias persistentes.
 - Más widgets HUD y una ClickGUI completa.
 - Integrar Arepita (mascota, animaciones e interacción).
@@ -50,4 +50,4 @@ Los paquetes futuros se crean cuando exista una implementación concreta; no se 
 
 ## Primeros widgets HUD
 
-Las posiciones y colores de los dos widgets iniciales todavía son fijos. El siguiente paso es extraer sus propiedades a ajustes tipados y persistentes, sin mezclar el estado de los módulos con el código de dibujo.
+Los ajustes booleanos, numéricos y de color ya tienen un contrato tipado y persistencia JSON. Los widgets iniciales todavía no consumen controles visuales para modificar esas propiedades; falta conectarlos a la interfaz y al renderizado.
