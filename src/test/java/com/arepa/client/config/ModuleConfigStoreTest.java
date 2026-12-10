@@ -1,0 +1,116 @@
+package com.arepa.client.config;
+
+import com.arepa.client.module.Module;
+import com.arepa.client.module.ModuleCategory;
+import com.arepa.client.module.ModuleManager;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class ModuleConfigStoreTest {
+    @TempDir
+    Path temporaryDirectory;
+
+    @Test
+    void savesAndRestoresModuleStates() throws IOException {
+        ModuleManager source = new ModuleManager();
+        TestModule sourceModule = new TestModule("coordinates");
+        source.register(sourceModule);
+        sourceModule.setEnabled(true);
+
+        Path configFile = temporaryDirectory.resolve("nested/arepa-client.json");
+        new ModuleConfigStore(configFile, source).save();
+
+        ModuleManager target = new ModuleManager();
+        TestModule targetModule = new TestModule("coordinates");
+        target.register(targetModule);
+        new ModuleConfigStore(configFile, target).load();
+
+        assertTrue(Files.exists(configFile));
+        assertTrue(targetModule.isEnabled());
+    }
+
+    @Test
+    void ignoresUnknownModuleIds() throws IOException {
+        Path configFile = temporaryDirectory.resolve("arepa-client.json");
+        Files.writeString(configFile,
+                """
+                {
+                  "schemaVersion": 1,
+                  "modules": {
+                    "removed_module": true
+                  }
+                }
+                """);
+
+        ModuleManager manager = new ModuleManager();
+        TestModule knownModule = new TestModule("known");
+        manager.register(knownModule);
+
+        assertDoesNotThrow(() -> new ModuleConfigStore(configFile, manager).load());
+        assertFalse(knownModule.isEnabled());
+    }
+
+    @Test
+    void validatesWholeDocumentBeforeChangingAnyModule() throws IOException {
+        Path configFile = temporaryDirectory.resolve("arepa-client.json");
+        Files.writeString(configFile,
+                """
+                {
+                  "schemaVersion": 1,
+                  "modules": {
+                    "first": true,
+                    "second": "not-a-boolean"
+                  }
+                }
+                """);
+
+        ModuleManager manager = new ModuleManager();
+        TestModule first = new TestModule("first");
+        TestModule second = new TestModule("second");
+        manager.register(first);
+        manager.register(second);
+
+        assertThrows(IOException.class,
+                () -> new ModuleConfigStore(configFile, manager).load());
+        assertFalse(first.isEnabled());
+        assertFalse(second.isEnabled());
+    }
+
+    @Test
+    void rejectsUnsupportedSchemaVersions() throws IOException {
+        Path configFile = temporaryDirectory.resolve("arepa-client.json");
+        Files.writeString(configFile,
+                """
+                {
+                  "schemaVersion": 99,
+                  "modules": {}
+                }
+                """);
+
+        assertThrows(IOException.class,
+                () -> new ModuleConfigStore(configFile, new ModuleManager()).load());
+    }
+
+    @Test
+    void missingFileKeepsDefaultModuleStates() throws IOException {
+        ModuleManager manager = new ModuleManager();
+        TestModule module = new TestModule("coordinates");
+        manager.register(module);
+
+        assertDoesNotThrow(() -> new ModuleConfigStore(
+                temporaryDirectory.resolve("missing.json"), manager).load());
+        assertFalse(module.isEnabled());
+    }
+
+    private static final class TestModule extends Module {
+        private TestModule(String id) {
+            super(id, id, "Test module", ModuleCategory.HUD, false);
+        }
+    }
+}
