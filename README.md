@@ -49,8 +49,8 @@ En Linux/macOS:
 El commit anterior compiló correctamente en CI. Esta actualización de Gradle, Loom, Loader y Fabric API debe pasar una nueva ejecución de GitHub Actions antes de considerarse verificada. Una compilación CI tampoco sustituye una prueba de arranque dentro de Minecraft.
 
 ## Estado funcional real
-- Implementado: inicializador Fabric, tecla Right Shift, pantalla inicial básica, abstracción `Module`, categorías y `ModuleManager`.
-- Pendiente: conectar y registrar módulos reales, persistencia JSON/perfiles, ajustes tipados, renderizador HUD, editor HUD, ClickGUI y funciones de Arepita.
+- Implementado: inicializador Fabric, tecla Right Shift, pantalla inicial básica, `ModuleManager` conectado al entrypoint, abstracción `Module`, categorías y pruebas unitarias JUnit para el registro y ciclo de vida.
+- Pendiente: registrar módulos funcionales, ajustes tipados, persistencia JSON/perfiles, renderizador HUD, editor HUD, ClickGUI y funciones de Arepita.
 - La ejecución dentro de un cliente Minecraft real aún necesita prueba manual.
 
 ## Licencia
