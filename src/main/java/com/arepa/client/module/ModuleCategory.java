@@ -8,5 +8,6 @@ public enum ModuleCategory {
     INVENTORY,
     UTILITIES,
     AREPITA,
-    SETTINGS
+    SETTINGS,
+    HUD
 }
