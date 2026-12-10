@@ -28,11 +28,32 @@ public abstract class Module {
     public final ModuleCategory getCategory() { return category; }
     public final boolean isEnabled() { return enabled; }
 
+    /**
+     * Cambia el estado del módulo y ejecuta el callback correspondiente.
+     * Si el callback falla, restaura el estado anterior para no dejar el
+     * registro del módulo indicando una transición que no se completó.
+     */
     public final void setEnabled(boolean enabled) {
         if (this.enabled == enabled) return;
-        this.enabled = enabled;
-        if (enabled) onEnable();
-        else onDisable();
+
+        if (enabled) {
+            this.enabled = true;
+            try {
+                onEnable();
+            } catch (RuntimeException | Error exception) {
+                this.enabled = false;
+                throw exception;
+            }
+            return;
+        }
+
+        this.enabled = false;
+        try {
+            onDisable();
+        } catch (RuntimeException | Error exception) {
+            this.enabled = true;
+            throw exception;
+        }
     }
 
     protected void onEnable() { }
