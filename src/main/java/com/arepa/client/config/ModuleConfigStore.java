@@ -202,16 +202,21 @@ public final class ModuleConfigStore {
                     && value.getAsJsonPrimitive().isNumber()) {
                 double number = value.getAsDouble();
                 if (!Double.isFinite(number)) throw new IllegalArgumentException("Número no finito");
-                return setting.validateValue(number);
+                return validateSettingValue(setting, number);
             }
             if (setting instanceof ColorSetting && value.isJsonPrimitive()
                     && value.getAsJsonPrimitive().isNumber()) {
-                return setting.validateValue(value.getAsInt());
+                return validateSettingValue(setting, value.getAsInt());
             }
         } catch (RuntimeException exception) {
             throw new IOException("Valor inválido para el ajuste '" + moduleId + "." + settingId + "'", exception);
         }
         throw new IOException("Tipo de valor incorrecto para el ajuste '" + moduleId + "." + settingId + "'");
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static Object validateSettingValue(Setting setting, Object value) {
+        return setting.validateValue(value);
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
