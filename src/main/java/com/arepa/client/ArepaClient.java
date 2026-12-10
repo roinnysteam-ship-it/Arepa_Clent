@@ -1,5 +1,6 @@
 package com.arepa.client;
 
+import com.arepa.client.module.ModuleManager;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -16,7 +17,16 @@ public final class ArepaClient implements ClientModInitializer {
     public static final String MOD_ID = "arepa_client";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
+    private static final ModuleManager MODULE_MANAGER = new ModuleManager();
     private static KeyBinding openHudKey;
+
+    /**
+     * Registro central compartido por los sistemas del cliente.
+     * Los módulos deben registrarse durante la inicialización del cliente.
+     */
+    public static ModuleManager getModuleManager() {
+        return MODULE_MANAGER;
+    }
 
     @Override
     public void onInitializeClient() {
@@ -37,6 +47,7 @@ public final class ArepaClient implements ClientModInitializer {
             }
         });
 
-        LOGGER.info("Arepa Client iniciado. HUD: Shift derecho.");
+        LOGGER.info("Arepa Client iniciado. HUD: Shift derecho. Módulos registrados: {}",
+                MODULE_MANAGER.size());
     }
 }
