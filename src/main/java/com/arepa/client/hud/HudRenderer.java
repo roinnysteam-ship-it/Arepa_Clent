@@ -6,10 +6,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Text;
 
-/**
- * Renderizador inicial de widgets HUD. Los módulos solo describen su estado;
- * esta clase centraliza el dibujo para mantener separadas lógica y presentación.
- */
+/** Renderizado centralizado de los widgets HUD configurables. */
 public final class HudRenderer {
     private HudRenderer() { }
 
@@ -22,19 +19,36 @@ public final class HudRenderer {
         if (client.player == null || client.options.hudHidden) return;
 
         ArepaClient.getModuleManager().get("coordinates_hud")
-                .filter(module -> module.isEnabled())
+                .filter(CoordinatesHudModule.class::isInstance)
+                .map(CoordinatesHudModule.class::cast)
+                .filter(CoordinatesHudModule::isEnabled)
                 .ifPresent(module -> {
                     String coordinates = "XYZ: " + client.player.getBlockX()
                             + " " + client.player.getBlockY()
                             + " " + client.player.getBlockZ();
-                    context.drawText(client.textRenderer, Text.literal(coordinates),
-                            8, 8, 0xFFFFFF, true);
+                    drawScaledText(context, client, coordinates, 8, 8,
+                            module.getColorArgb(), module.getScale());
                 });
 
         ArepaClient.getModuleManager().get("fps_hud")
-                .filter(module -> module.isEnabled())
-                .ifPresent(module -> context.drawText(client.textRenderer,
-                        Text.literal("FPS: " + client.getCurrentFps()),
-                        8, 20, 0x55FFFF, true));
+                .filter(FpsHudModule.class::isInstance)
+                .map(FpsHudModule.class::cast)
+                .filter(FpsHudModule::isEnabled)
+                .ifPresent(module -> drawScaledText(context, client,
+                        "FPS: " + client.getCurrentFps(), 8, 20,
+                        module.getColorArgb(), module.getScale()));
+    }
+
+    private static void drawScaledText(DrawContext context, MinecraftClient client,
+                                       String value, int x, int y, int color, double scaleValue) {
+        float scale = (float) scaleValue;
+        context.getMatrices().push();
+        try {
+            context.getMatrices().scale(scale, scale, 1.0F);
+            context.drawText(client.textRenderer, Text.literal(value),
+                    Math.round(x / scale), Math.round(y / scale), color, true);
+        } finally {
+            context.getMatrices().pop();
+        }
     }
 }
