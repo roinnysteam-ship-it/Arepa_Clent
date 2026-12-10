@@ -14,7 +14,7 @@ public abstract class Setting<T> {
         this.id = requireText(id, "id");
         this.name = requireText(name, "name");
         this.description = Objects.requireNonNull(description, "description");
-        this.defaultValue = validate(Objects.requireNonNull(defaultValue, "defaultValue"));
+        this.defaultValue = Objects.requireNonNull(defaultValue, "defaultValue");
         this.value = this.defaultValue;
     }
 
