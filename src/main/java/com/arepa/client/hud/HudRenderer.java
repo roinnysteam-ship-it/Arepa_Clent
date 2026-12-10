@@ -27,7 +27,7 @@ public final class HudRenderer {
                             + " " + client.player.getBlockY()
                             + " " + client.player.getBlockZ();
                     drawScaledText(context, client, coordinates, 8, 8,
-                            module.getColorArgb(), module.getScale());
+                            applyOpacity(module.getColorArgb(), module.getOpacity()), module.getScale());
                 });
 
         ArepaClient.getModuleManager().get("fps_hud")
@@ -36,7 +36,14 @@ public final class HudRenderer {
                 .filter(FpsHudModule::isEnabled)
                 .ifPresent(module -> drawScaledText(context, client,
                         "FPS: " + client.getCurrentFps(), 8, 20,
-                        module.getColorArgb(), module.getScale()));
+                        applyOpacity(module.getColorArgb(), module.getOpacity()), module.getScale()));
+    }
+
+    static int applyOpacity(int colorArgb, double opacity) {
+        double clampedOpacity = Math.max(0.0, Math.min(1.0, opacity));
+        int originalAlpha = (colorArgb >>> 24) & 0xFF;
+        int adjustedAlpha = (int) Math.round(originalAlpha * clampedOpacity);
+        return (colorArgb & 0x00FFFFFF) | (adjustedAlpha << 24);
     }
 
     private static void drawScaledText(DrawContext context, MinecraftClient client,
