@@ -74,3 +74,40 @@ https://docs.fabricmc.net/
 ## Próximo paso único
 
 Consolidar una compilación reproducible local/CI con wrapper Gradle, versiones compatibles fijadas y una prueba de arranque del cliente de desarrollo. No empezar aún el ClickGUI ni los módulos.
+
+
+## Investigación adicional: HUD, rendimiento y comunidad
+
+Revisión complementaria: 2026-12-10.
+
+### API exacta de HUD para nuestra versión
+
+- La documentación oficial de Fabric para Minecraft 1.21.1 enseña `HudRenderCallback` como punto de entrada de renderizado del HUD: https://github.com/FabricMC/fabric-docs/blob/main/versions/1.21.1/develop/rendering/hud.md.
+- La documentación Javadoc de la dependencia exacta del proyecto, Fabric API `0.115.6+1.21.1`, confirma `HudRenderCallback.EVENT` y la firma con `DrawContext` y `RenderTickCounter`: https://maven.fabricmc.net/docs/fabric-api-0.115.6%2B1.21.1/net/fabricmc/fabric/api/client/rendering/v1/HudRenderCallback.html.
+- En Fabric API `0.116` y documentación de versiones posteriores, `HudRenderCallback` aparece deprecated y se recomienda el nuevo sistema de capas HUD. No debemos copiar ese código nuevo sin actualizar y probar el stack completo.
+- Decisión: para el stack actual (API 0.115.6), usar la API compatible confirmada por su Javadoc exacto. Antes de subir Fabric API a 0.116.x, hacer una tarea de migración separada y compilar/probar el renderizado.
+
+### Buenas prácticas de rendimiento y experiencia
+
+- El HUD se dibuja por frame; por eso los widgets deben salir temprano cuando estén desactivados, no haya jugador/mundo o no deban mostrarse.
+- Evitar cálculos, búsquedas de inventario y creación de objetos pesados en cada frame. Actualizar datos en eventos de tick y dejar el render para presentar el estado ya preparado, cuando sea posible.
+- No dibujar módulos ocultos ni ejecutar trabajo de módulos desactivados.
+- Usar dimensiones GUI escaladas para posicionar elementos; no asumir una resolución fija.
+- Permitir ocultar widgets, ajustar opacidad/escala/posición y guardar esos cambios. Esto coincide con la dirección de HUD configurable y poco intrusivo de Arepa Client.
+- Referencia técnica complementaria de patrones HUD y rendimiento: https://github.com/vvs1off/fabric-skills/blob/main/skills/fabric-client-rendering/SKILL.md. Es material comunitario, no sustituye al Javadoc de la versión exacta.
+
+### Señales de la comunidad (foros y Reddit)
+
+Estas publicaciones son experiencias de usuarios/desarrolladores, no especificaciones oficiales:
+
+- En discusiones de HUD configurables se valora poder apagar iconos, reducir o eliminar fondos y ajustar la opacidad para que el HUD no tape el juego: https://www.reddit.com/r/feedthebeast/comments/1qfr6ws/release_fps_overlay_a_minimalist_zero_lag_hud_for/.
+- En una conversación sobre rendimiento del HUD, usuarios señalan el coste potencial de renderizar demasiados elementos por frame y mencionan ImmediatelyFast/Exordium como referencias de optimización; es una observación comunitaria, no una medición que debamos tomar como garantía: https://www.reddit.com/r/Minecraft/comments/1o0qwho.
+- Las listas comunitarias de mods client-side mencionan Sodium, Lithium, FerriteCore, Dynamic FPS, AppleSkin y Shulker Box Tooltip como herramientas conocidas, pero la compatibilidad debe comprobarse individualmente para Minecraft 1.21.1 y Fabric: https://www.reddit.com/r/fabricmc/comments/10xxg05/some_clientside_mods/.
+
+### Qué cambia en nuestro plan
+
+1. No cambiar todavía las versiones de Minecraft, Loader, Loom ni Fabric API.
+2. Implementar el HUD propio con la API que corresponde a Fabric API 0.115.6.
+3. Mantener la lógica y el estado de los módulos fuera del renderizado por frame.
+4. Añadir mediciones y pruebas de rendimiento cuando haya widgets reales; no afirmar que un HUD es "cero impacto" sin medirlo.
+5. Auditar compatibilidad y dependencias de cada mod externo antes de empaquetarlo o recomendarlo como incluido.
