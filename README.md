@@ -38,7 +38,8 @@ La tarea build ejecuta las pruebas unitarias y genera el JAR en build/libs/. Par
 
 - Entry point Fabric y tecla Right Shift para abrir la pantalla inicial.
 - Registro central ModuleManager, accesible desde ArepaClient.getModuleManager().
-- Módulos HUD de coordenadas XYZ y FPS, con activación independiente.
+- Módulos HUD de coordenadas XYZ y FPS, con activación independiente, escala y color ARGB configurables.
+- La pantalla de Arepa Client permite activar módulos y cambiar sus ajustes booleanos, numéricos y de color; los cambios se guardan con la configuración.
 - Contrato Module con transición de estado segura ante fallos en los hooks.
 - Persistencia JSON versionada en config/arepa-client.json para estados y ajustes tipados por módulo (booleanos, números con rango/paso y colores ARGB).
 - Carga al iniciar y guardado al cerrar; el guardado usa un archivo temporal y reemplazo atómico cuando está disponible.
@@ -50,7 +51,7 @@ La tarea build ejecuta las pruebas unitarias y genera el JAR en build/libs/. Par
 ## Pendiente
 
 - Ajustes de teclas y opciones enumeradas; perfiles múltiples.
-- Editor HUD con posiciones, colores, escalas y transparencias configurables.
+- Editor HUD con posiciones, transparencias, arrastre y redimensionado; los widgets iniciales ya exponen escala y color.
 - Más widgets HUD y una interfaz ClickGUI completa.
 - Mascota Arepita, animaciones e interacción.
 - Prueba de arranque y funcionamiento dentro de un cliente Minecraft real.
