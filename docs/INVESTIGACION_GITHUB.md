@@ -1,175 +1,117 @@
-# Investigación técnica de GitHub para Arepa Client
+# Investigación técnica de Arepa Client
 
-Fecha de revisión: 2026-12-10
+Fecha de actualización: 2026-12-10  
+Repositorio: https://github.com/roinnysteam-ship-it/Arepa_Clent  
+Rama de trabajo: maintenance/sync-docs-hud-category (PR #1)
 
-## Objetivo
+## Objetivo y alcance
 
-Encontrar referencias públicas que ayuden a construir una base Fabric client-side para Minecraft 1.21.1 y Java 21. La prioridad del proyecto sigue siendo estabilidad y compilación reproducible; esta investigación no autoriza añadir dependencias por moda ni copiar código sin revisar su licencia y compatibilidad.
+Construir un cliente Fabric legítimo para Minecraft 1.21.1 y Java 21, centrado en HUD, visualización, comodidad y personalización. Esta investigación orienta decisiones técnicas; no autoriza copiar código ni redistribuir mods de terceros sin revisar licencias, avisos y compatibilidad.
 
-## Estado verificado del repositorio Arepa Client
+## Estado real del código en esta rama
 
-Repositorio: https://github.com/roinnysteam-ship-it/Arepa_Clent
-Rama revisada: `maintenance/sync-docs-hud-category` (PR #1)
+- El entrypoint ArepaClient registra Right Shift, el ModuleManager único y los módulos HUD de coordenadas y FPS.
+- Module y ModuleManager proporcionan ciclo de vida, categorías, búsqueda y rechazo de IDs duplicados.
+- CoordinatesHudModule y FpsHudModule se registran antes de cargar la configuración.
+- HudRenderer presenta ambos widgets mediante HudRenderCallback. Las posiciones y colores todavía están fijos.
+- ModuleConfigStore persiste estados habilitados en config/arepa-client.json, con schemaVersion 1, validación previa, IDs desconocidos ignorados y reemplazo mediante archivo temporal.
+- La carga intenta revertir estados anteriores si falla un hook. El esquema exige versión entera; JSON inválido y versiones fraccionarias se rechazan.
+- ArepaHudScreen sigue siendo una pantalla inicial sencilla, no una ClickGUI ni un editor HUD.
+- No hay autenticación Arepa, backend, cuentas ni gestión propia de tokens.
+- No se ha realizado una prueba manual de arranque dentro de Minecraft.
 
-La estructura actual contiene configuración Gradle/Fabric, workflow de GitHub Actions, Gradle Wrapper 8.14.8, inicializador y pantalla inicial, abstracción de módulos (`Module`), `ModuleCategory` y `ModuleManager`, metadata Fabric y traducciones. ModuleManager ya está conectado al entrypoint mediante ArepaClient.getModuleManager(), y ya registra dos módulos HUD funcionales: coordenadas y FPS. Ya existe persistencia JSON básica de estados habilitados; siguen pendientes ajustes tipados, perfiles, HUD editor y ClickGUI.
+## Toolchain objetivo
 
-Hallazgos de construcción:
-- Minecraft 1.21.1, Java 21, Yarn 1.21.1+build.3, Fabric Loader 0.20.1 (mínimo declarado también actualizado), Fabric API 0.116.19+1.21.1 y Loom 1.12.7.
-- El workflow actual usa el Gradle Wrapper 8.14.8 incluido y completó correctamente `clean build` con Java 21 en el run https://github.com/roinnysteam-ship-it/Arepa_Clent/actions/runs/48562690719 (run #19, commit `50d5ccff990cbe69f296012c3d568c9987142bd0`).
-- Ese run subió un artefacto JAR. Esto confirma compilación en CI para ese commit; no confirma todavía que el mod se haya probado dentro de Minecraft.
-- El Gradle Wrapper sí está presente: `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar` y `gradle/wrapper/gradle-wrapper.properties`. El README documenta el uso del Wrapper en Windows y Linux/macOS; no hace falta una instalación global de Gradle.
-- `build.gradle` contenía una regla para empaquetar `LICENSE`, pero el archivo no existe. Se ha retirado esa regla inoperante; `fabric.mod.json` mantiene `All-Rights-Reserved`. La licencia abierta o los términos de distribución siguen pendientes de decisión antes de publicar el proyecto.
+- Minecraft 1.21.1
+- Java 21
+- Yarn 1.21.1+build.3
+- Fabric Loader 0.20.1
+- Fabric API 0.116.19+1.21.1
+- Fabric Loom 1.12.7
+- Gradle Wrapper 8.14.8, con checksum SHA-256 fijado
 
-## Referencias evaluadas
+Fabric publica la versión 0.116.19+1.21.1 para Minecraft 1.21.1: https://modrinth.com/mod/fabric-api/version/0.116.19%2B1.21.1. La página oficial de desarrollo de Fabric permite consultar las versiones recomendadas por versión de Minecraft: https://fabricmc.net/develop/.
 
-### 1. Aura Client — referencia principal de arquitectura
+La documentación Javadoc de HudRenderCallback para la línea 0.116.x muestra el callback con DrawContext y RenderTickCounter: https://maven.fabricmc.net/docs/fabric-api-0.116.17%2B1.21.1/net/fabricmc/fabric/api/client/rendering/v1/HudRenderCallback.html. Para este objetivo 1.21.1 se mantiene el callback disponible en la API fijada. No copiar HudElementRegistry de ramas de Minecraft posteriores sin migrar y probar el stack completo.
+
+Minecraft 26.1 y versiones posteriores cambian ampliamente el entorno de modding, incluyendo Java 25 y el reemplazo de HudRenderCallback. Esos cambios no se deben aplicar a esta rama 1.21.1: https://www.fabricmc.net/2026/03/14/261.html.
+
+## Referencias externas evaluadas
+
+### Aura Client
 https://github.com/CookieShualon/aura-client
 
-- Proyecto MIT, client-side Fabric para Minecraft 1.21.1 y Java 21.
-- Incluye registro/categorías de módulos, ajustes tipados, configuración JSON, ClickGUI, editor HUD, pipeline HUD y keybind Right Shift.
-- Es una referencia de arquitectura y separación de responsabilidades muy cercana al objetivo de Arepa Client.
-- Su configuración actual usa Loom 1.15.5 y Loader 0.18.2; no se deben copiar esas versiones al proyecto sin una actualización deliberada y una prueba de compatibilidad.
-- Decisión: estudiar patrones y adaptar únicamente lo necesario, conservando nombres, identidad y diseño propios de Arepa Client. No se ha copiado código fuente.
+Referencia conceptual para registro/categorías, ajustes tipados, JSON, ClickGUI, editor HUD y separación de responsabilidades. No se ha copiado código fuente ni añadido como dependencia.
 
-### 2. HudFabric — referencia de HUD configurable
+### HudFabric
 https://github.com/abcnova/HudFabric
 
-- Proyecto MIT, client-side Fabric.
-- Aporta ideas de widgets movibles/escalables, perfiles locales, colores y escalas por módulo, exportación/importación JSON y editor HUD.
-- Publica un artefacto beta 1.1.0-SNAPSHOT para Minecraft 1.21–1.21.1; debe tratarse como referencia beta y no como dependencia garantizada.
-- El proyecto tiene varias carpetas/versiones; verificar siempre la carpeta y el target exactos antes de reutilizar cualquier implementación.
-- Decisión: usarlo como referencia de UX y pruebas del editor HUD; no añadirlo como dependencia runtime ni copiar código por ahora.
+Referencia de experiencia para widgets movibles/escalables, perfiles, colores por módulo e importación/exportación. Se utiliza como inspiración de UX, no como dependencia runtime.
 
-### 3. EasyGUI — no adoptar por ahora
+### EasyGUI
 https://github.com/stormcoph/EasyGUI
 
-- Biblioteca visual para Fabric/NeoForge 1.21.1 con widgets, animaciones, HUD overlays y configuración JSON.
-- Su licencia es PolyForm Noncommercial 1.0.0, no una licencia permisiva estándar como MIT. Limita el uso a propósitos no comerciales.
-- También introduce Architectury y una superficie de API adicional.
-- Decisión: no incorporarla a Arepa Client. Mantener una UI propia ligera con APIs de Minecraft/Fabric evita una restricción de licencia y dependencia innecesaria.
+No adoptar por ahora: su licencia PolyForm Noncommercial 1.0.0 y dependencias adicionales no encajan con una decisión de distribución todavía no tomada.
 
-### 4. qLibs — no adoptar por ahora
+### qLibs
 https://modrinth.com/mod/qlibs/
 
-- Biblioteca para Minecraft 1.21.1 con configuración, HUD/render, partículas y utilidades.
-- Licencia LGPL-3.0-only y dependencia adicional que requiere revisar distribución, versión y madurez.
-- Decisión: dejar como referencia secundaria; no añadir durante la fase de compilación base.
+Referencia secundaria. Revisar licencia LGPL-3.0-only, dependencias y madurez antes de considerar cualquier adopción.
 
-### 5. Fabric Example Mod y documentación oficial
-https://github.com/FabricMC/fabric-example-mod
+### Fabric Example Mod y documentación oficial
+https://github.com/FabricMC/fabric-example-mod  
 https://docs.fabricmc.net/
 
-- Fuente de referencia para estructura, entrypoints, metadata y convenciones Fabric.
-- Decisión: preferir documentación y ejemplos oficiales para APIs de Fabric y Minecraft, especialmente para evitar errores por cambios de versión.
+Fuentes preferidas para estructura, entrypoints, metadata y APIs específicas de Fabric.
 
-## Decisiones técnicas actuales
+## Buenas prácticas de HUD
 
-1. Mantener Minecraft 1.21.1 y Java 21.
-2. No añadir EasyGUI, qLibs ni otra biblioteca de UI en esta etapa.
-3. Mantener el proyecto pequeño hasta terminar la base y comprobar la ejecución real.
-4. Mantener el Gradle Wrapper 8.14.8 verificado para que Windows/VS Code y CI usen la misma versión sin instalación global.
-5. Mantener CI como comprobación automática, pero distinguir siempre entre compilación CI y prueba dentro del juego.
-6. Antes de distribuir el JAR, elegir y añadir una licencia explícita para Arepa Client y revisar los avisos de terceros.
+- Salir temprano si no hay jugador/mundo, si el HUD vanilla está oculto o si el módulo está desactivado.
+- Mantener lógica y estado fuera del callback de renderizado.
+- Evitar trabajo costoso y asignaciones innecesarias por frame; actualizar datos en ticks cuando sea razonable.
+- Usar dimensiones GUI escaladas, no resoluciones fijas.
+- Permitir ajustar posición, escala, color y opacidad por widget.
+- No afirmar "cero impacto" sin mediciones reproducibles.
 
-## Estado de las decisiones y próximos pasos
+## Mods externos: política de compatibilidad y distribución
 
-La compilación anterior en main funcionó con Gradle Wrapper 8.11.1 y Java 21. La rama de mantenimiento actualiza a Gradle 8.14.8, Loom 1.12.7, Loader 0.20.1 y Fabric API 0.116.19. El gestor central ya está conectado al entrypoint y se añadieron pruebas JUnit 5 para registro, categorías, snapshots inmutables y ciclo de vida. La ejecución completa de clean build y test de esta rama debe quedar confirmada por CI. El siguiente trabajo es implementar ajustes tipados y persistencia de configuración; la prueba de arranque dentro de Minecraft sigue pendiente.
+Los mods externos deben seguir siendo descargas separadas y opcionales. No empaquetar JARs de terceros dentro de Arepa Client sin permiso y cumplimiento de licencias, dependencias y avisos.
 
+Referencias para futuras comprobaciones:
+- Sodium: https://modrinth.com/mod/sodium
+- ImmediatelyFast: https://modrinth.com/mod/immediatelyfast
+- Entity Culling: https://modrinth.com/mod/entityculling
+- More Culling: https://modrinth.com/mod/moreculling
+- ModernFix: https://modrinth.com/mod/modernfix
+- Lithium: https://modrinth.com/mod/lithium
+- AppleSkin: https://modrinth.com/mod/appleskin
+- Sodium Extra: https://modrinth.com/mod/sodium-extra
+- Mod Menu: https://modrinth.com/mod/modmenu
+- Dynamic FPS: https://modrinth.com/mod/dynamic-fps
+- FerriteCore: https://modrinth.com/mod/ferrite-core
 
-## Investigación adicional: HUD, rendimiento y comunidad
+No se afirma que estos mods estén probados juntos ni que todas las builds actuales sean compatibles con 1.21.1. Antes de recomendar un conjunto se debe fijar versión exacta, loader, dependencias y licencia de cada uno.
 
-Revisión complementaria: 2026-12-10.
+## Seguridad y distribución
 
-### API exacta de HUD para nuestra versión
+- No implementar captura de contraseñas Microsoft ni almacenar tokens de sesión de Minecraft.
+- No añadir autenticación propia hasta que exista una función online que la necesite.
+- No guardar secretos en archivos JSON de configuración ni imprimirlos en logs.
+- La metadata actual declara All-Rights-Reserved y el repositorio no tiene un archivo LICENSE. No asumir que el código es reutilizable o redistribuible.
+- Decidir licencia y avisos antes de distribuir públicamente el JAR.
 
-- La documentación oficial de Fabric para Minecraft 1.21.1 enseña `HudRenderCallback` como punto de entrada de renderizado del HUD: https://github.com/FabricMC/fabric-docs/blob/main/versions/1.21.1/develop/rendering/hud.md.
-- La documentación Javadoc de la dependencia exacta del proyecto, Fabric API `0.116.19+1.21.1`, confirma `HudRenderCallback.EVENT` y la firma con `DrawContext` y `RenderTickCounter`: https://maven.fabricmc.net/docs/fabric-api-0.116.19%2B1.21.1/net/fabricmc/fabric/api/client/rendering/v1/HudRenderCallback.html.
-- En Fabric API `0.116` y documentación de versiones posteriores, `HudRenderCallback` aparece deprecated y se recomienda el nuevo sistema de capas HUD. No debemos copiar ese código nuevo sin actualizar y probar el stack completo.
-- Decisión: para Minecraft 1.21.1 usar `HudRenderCallback` con `DrawContext` y `RenderTickCounter`, sabiendo que está deprecated. No migrar a `HudElementRegistry`, que no corresponde a 1.21.1.
+## Validación continua
 
-### Buenas prácticas de rendimiento y experiencia
+La CI del PR ejecuta Java 21, Gradle Wrapper, clean build, pruebas y empaquetado del JAR. La ejecución #48 del commit 334ffbf603e9be610e88348c6065b0fdda9ad355 terminó correctamente: https://github.com/roinnysteam-ship-it/Arepa_Clent/actions/runs/48567985081.
 
-- El HUD se dibuja por frame; por eso los widgets deben salir temprano cuando estén desactivados, no haya jugador/mundo o no deban mostrarse.
-- Evitar cálculos, búsquedas de inventario y creación de objetos pesados en cada frame. Actualizar datos en eventos de tick y dejar el render para presentar el estado ya preparado, cuando sea posible.
-- No dibujar módulos ocultos ni ejecutar trabajo de módulos desactivados.
-- Usar dimensiones GUI escaladas para posicionar elementos; no asumir una resolución fija.
-- Permitir ocultar widgets, ajustar opacidad/escala/posición y guardar esos cambios. Esto coincide con la dirección de HUD configurable y poco intrusivo de Arepa Client.
-- Referencia técnica complementaria de patrones HUD y rendimiento: https://github.com/vvs1off/fabric-skills/blob/main/skills/fabric-client-rendering/SKILL.md. Es material comunitario, no sustituye al Javadoc de la versión exacta.
+La ejecución #48 valida ese commit, no los commits posteriores que endurecen la validación del número de esquema. Esos cambios requieren una ejecución CI nueva. Una CI verde no sustituye la prueba manual dentro de Minecraft.
 
-### Señales de la comunidad (foros y Reddit)
+## Próximos pasos técnicos
 
-Estas publicaciones son experiencias de usuarios/desarrolladores, no especificaciones oficiales:
-
-- En discusiones de HUD configurables se valora poder apagar iconos, reducir o eliminar fondos y ajustar la opacidad para que el HUD no tape el juego: https://www.reddit.com/r/feedthebeast/comments/1qfr6ws/release_fps_overlay_a_minimalist_zero_lag_hud_for/.
-- En una conversación sobre rendimiento del HUD, usuarios señalan el coste potencial de renderizar demasiados elementos por frame y mencionan ImmediatelyFast/Exordium como referencias de optimización; es una observación comunitaria, no una medición que debamos tomar como garantía: https://www.reddit.com/r/Minecraft/comments/1o0qwho.
-- Las listas comunitarias de mods client-side mencionan Sodium, Lithium, FerriteCore, Dynamic FPS, AppleSkin y Shulker Box Tooltip como herramientas conocidas, pero la compatibilidad debe comprobarse individualmente para Minecraft 1.21.1 y Fabric: https://www.reddit.com/r/fabricmc/comments/10xxg05/some_clientside_mods/.
-
-### Qué cambia en nuestro plan
-
-1. Mantener Minecraft 1.21.1, Java 21 y Yarn 1.21.1+build.3; actualizar Loader, Loom, Gradle y Fabric API solo dentro de versiones compatibles con esta rama.
-2. Implementar el HUD propio con `HudRenderCallback` para Minecraft 1.21.1 y documentar su deprecación.
-3. Mantener la lógica y el estado de los módulos fuera del renderizado por frame.
-4. Añadir mediciones y pruebas de rendimiento cuando haya widgets reales; no afirmar que un HUD es "cero impacto" sin medirlo.
-5. Auditar compatibilidad y dependencias de cada mod externo antes de empaquetarlo o recomendarlo como incluido.
-
-
-## Auditoría preliminar de los 11 mods externos seleccionados
-
-Esta revisión no instala ni empaqueta mods. Confirma que hay builds para 1.21.1 en algunos casos y detecta obligaciones/dependencias que deben resolverse antes de distribuir un paquete. No significa que los 11 estén probados juntos.
-
-- Sodium: hay una rama específica 1.21.1 mantenida; Modrinth muestra builds Fabric 0.8.12–0.8.14 para 1.21.1. Su propia política distingue 1.21.1 como rama mantenida, separada de las ramas actuales. Elegir versión tras revisar compatibilidad con Sodium Extra y el resto del stack. https://github.com/CaffeineMC/sodium/wiki/Support-Policy y https://modrinth.com/mod/sodium/version/89KWO2YP.
-- ImmediatelyFast: existen builds Fabric 1.21.1; la ficha describe optimizaciones de renderizado inmediato, GUI/HUD y batching. Licencia LGPL-3.0-or-later. https://modrinth.com/mod/immediatelyfast/version/1.6.14%2B1.21.1-fabric.
-- Entity Culling: existe build Fabric 1.21.1; licencia tr7zw Protective License. La ficha indica que no se redistribuya el JAR fuera de los canales permitidos por el autor. Tratarlo como descarga externa opcional, no incluir su JAR en nuestro instalador/cliente sin permiso y revisión de licencia. https://modrinth.com/mod/entityculling/version/AaC52CuD.
-- More Culling: licencia GPL-3.0-only, requiere Cloth Config y el autor indica expresamente que no permite fusionar el mod dentro de clientes u otros mods sin permiso. No integrarlo dentro del JAR de Arepa Client. https://modrinth.com/mod/moreculling.
-- ModernFix: la ficha contempla 1.21–1.21.1 y licencia LGPL-3.0-only. Mantener como mod separado y comprobar la build Fabric concreta. https://modrinth.com/mod/modernfix/.
-- Lithium: hay builds específicas para 1.21.1; licencia LGPL-3.0-only. Sus optimizaciones afectan lógica del juego y pueden ser relevantes en cliente/servidor; no prometer mejoras de FPS en todos los equipos. https://modrinth.com/mod/lithium/version/mc1.21.1-0.15.4-fabric.
-- AppleSkin: licencia Unlicense; es mayormente client-side, pero su propia ficha advierte que para mostrar valores exactos de saturación/agotamiento también se necesita en el servidor. https://modrinth.com/mod/appleskin/.
-- Sodium Extra: existe build Fabric 1.21.1; licencia LGPL-3.0-only y es un addon de Sodium, por lo que hay que emparejar versiones compatibles. https://modrinth.com/mod/sodium-extra/version/mc1.21.1-0.9.4%2Bfabric.
-- Mod Menu: cliente Fabric/Quilt, licencia MIT; permite acceder a pantallas de configuración de mods que exponen una. https://modrinth.com/mod/modmenu.
-- Dynamic FPS: existe build Fabric 1.21–1.21.1; licencia MIT; reduce recursos cuando Minecraft está en segundo plano, inactivo o con batería. https://modrinth.com/mod/dynamic-fps/version/nGAANyOn.
-- FerriteCore: pendiente de auditoría exacta de build, dependencias y licencia en la siguiente pasada; no asumir que está validado solo por estar en la lista.
-
-### Decisión de distribución
-
-Los mods externos deben permanecer como dependencias opcionales/descargas separadas, salvo que cada autor permita explícitamente redistribución y se cumplan todas las licencias, avisos y dependencias. No fusionar código ni incluir JARs de terceros en el JAR de Arepa Client por defecto. More Culling y Entity Culling tienen restricciones especialmente importantes. Crear más adelante un manifiesto de versiones compatibles, con enlaces oficiales y dependencias, y probar el conjunto en Minecraft antes de marcarlo como recomendado.
-
-
-## Corrección de estado documental — 2026-12-10
-
-Una revisión del árbol y de los archivos fuente encontró que varias notas anteriores estaban desactualizadas. Correcciones:
-
-- El Gradle Wrapper sí está versionado y la compilación CI #19 terminó en éxito.
-- Ya existen `Module`, `ModuleCategory` y `ModuleManager`; no deben describirse como inexistentes.
-- El gestor ya está conectado al entrypoint; todavía no hay módulos funcionales registrados.
-- La pantalla `ArepaHudScreen` es solo una pantalla inicial de prueba, no un editor HUD ni ClickGUI.
-- No existe archivo `LICENSE`; el build no debe intentar empaquetar un archivo inexistente. La metadata conserva `All-Rights-Reserved` hasta decidir los términos de distribución.
-- Las pruebas unitarias cubren el registro y ciclo de vida básico; CI confirma compilación y empaquetado, no el arranque ni el comportamiento dentro del juego.
-
-
-## Actualización de cimientos — PR #1
-
-- ArepaClient.getModuleManager() expone el registro central único para los subsistemas del cliente; se evita crear gestores paralelos.
-- Module.setEnabled confirma el cambio de estado solo después de que onEnable/onDisable termine. Si el hook lanza una excepción, conserva el estado lógico anterior.
-- Gradle configura JUnit 5 y useJUnitPlatform().
-- ModuleManagerTest cubre registro/búsqueda, rechazo de IDs duplicados, filtros, snapshots inmutables, hooks idempotentes y fallo de activación.
-- Aún no se registran módulos de ejemplo sin funcionalidad: el siguiente paso es implementar un módulo real y su configuración persistente.
-
-
-## Persistencia de configuración — implementación inicial
-
-- Archivo: config/arepa-client.json dentro del directorio de configuración de Fabric.
-- Esquema versionado (schemaVersion 1) con estados booleanos por ID estable de módulo.
-- La carga valida el documento completo antes de aplicar estados y omite IDs desconocidos para tolerar módulos eliminados o no instalados.
-- El guardado escribe un temporal y reemplaza el archivo final mediante movimiento atómico cuando el sistema de archivos lo permite.
-- ArepaClient carga al iniciar y guarda al cerrar. Los módulos funcionales deben registrarse antes de llamar a load para que sus estados se restauren.
-- JUnit cubre restauración, IDs desconocidos, versión no compatible, JSON inválido y ausencia del archivo.
-- Limitación actual: todavía no persiste ajustes tipados, posiciones HUD ni perfiles múltiples; tampoco hay módulos concretos registrados.
-
-
-## Primeros módulos HUD implementados
-
-- `coordinates_hud`: muestra XYZ del jugador.
-- `fps_hud`: muestra FPS actuales.
-- Ambos se registran durante `onInitializeClient` antes de cargar `arepa-client.json`; por tanto, la persistencia básica puede restaurar su estado habilitado/deshabilitado.
-- `HudRenderer` dibuja los widgets mediante `HudRenderCallback`, no desde las clases de módulo, manteniendo separación entre lógica y presentación.
-- Posición, color, escala y visibilidad por mundo todavía requieren ajustes tipados/editor; no están expuestos en la interfaz aún.
+1. Ajustes tipados y validados: booleanos, números, colores y opciones.
+2. Persistir ajustes por módulo y después perfiles múltiples.
+3. Editor HUD con posiciones, escala, opacidad y previsualización.
+4. ClickGUI accesible desde Right Shift.
+5. Más widgets legítimos y mascota Arepita.
+6. Pruebas de arranque, compatibilidad con otros mods y rendimiento.
+7. Definir licencia y política de distribución.
