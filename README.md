@@ -40,15 +40,16 @@ La tarea build ejecuta las pruebas unitarias y genera el JAR en build/libs/. Par
 - Registro central ModuleManager, accesible desde ArepaClient.getModuleManager().
 - Módulos HUD de coordenadas XYZ y FPS, con activación independiente.
 - Contrato Module con transición de estado segura ante fallos en los hooks.
-- Persistencia JSON versionada en config/arepa-client.json para estados habilitados.
+- Persistencia JSON versionada en config/arepa-client.json para estados y ajustes tipados por módulo (booleanos, números con rango/paso y colores ARGB).
 - Carga al iniciar y guardado al cerrar; el guardado usa un archivo temporal y reemplazo atómico cuando está disponible.
-- Carga transaccional: valida el documento antes de modificar módulos e intenta revertir estados si falla un hook.
-- Validación estricta de schemaVersion entero; rechaza JSON mal formado, versiones fraccionarias y esquemas no compatibles.
+- Carga transaccional: valida estados y ajustes antes de aplicarlos e intenta revertirlos si falla un hook.
+- Schema 2 para guardar ajustes; migra automáticamente configuraciones schema 1 que solo contenían estados de módulos.
+- Validación estricta de schemaVersion entero; rechaza JSON mal formado, versiones fraccionarias, valores fuera de rango y esquemas no compatibles.
 - Pruebas JUnit para registro, categorías, ciclo de vida, persistencia, rollback y entradas JSON inválidas.
 
 ## Pendiente
 
-- Ajustes tipados por módulo y perfiles múltiples.
+- Ajustes de teclas y opciones enumeradas; perfiles múltiples.
 - Editor HUD con posiciones, colores, escalas y transparencias configurables.
 - Más widgets HUD y una interfaz ClickGUI completa.
 - Mascota Arepita, animaciones e interacción.
