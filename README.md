@@ -46,7 +46,7 @@ En Linux/macOS:
 ./gradlew clean build
 ```
 
-El commit anterior compiló correctamente en CI. Esta actualización de Gradle, Loom, Loader y Fabric API debe pasar una nueva ejecución de GitHub Actions antes de considerarse verificada. Una compilación CI tampoco sustituye una prueba de arranque dentro de Minecraft.
+La rama incluye pruebas unitarias JUnit 5. Ejecuta `./gradlew test` (o `gradlew.bat test` en Windows) para correrlas. GitHub Actions valida `clean build`, que incluye las pruebas; una compilación CI tampoco sustituye una prueba de arranque dentro de Minecraft.
 
 ## Estado funcional real
 - Implementado: inicializador Fabric, tecla Right Shift, pantalla inicial básica, `ModuleManager` conectado al entrypoint, abstracción `Module`, categorías y pruebas unitarias JUnit para el registro y ciclo de vida.
