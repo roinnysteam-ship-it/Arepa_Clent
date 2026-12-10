@@ -40,7 +40,7 @@ Mantener el cliente modular, configurable y ligero para Minecraft 1.21.1, Fabric
 
 - Conectar `ModuleManager` al inicializador y registrar módulos reales.
 - Implementar ajustes tipados y persistencia JSON/perfiles.
-- Implementar el pipeline de renderizado HUD usando la API compatible con Fabric API 0.115.6+1.21.1.
+- Implementar el pipeline HUD con `HudRenderCallback`, `DrawContext` y `RenderTickCounter`, la API correspondiente a Minecraft 1.21.1 aunque esté deprecated desde Fabric API 0.116.
 - Construir widgets HUD, editor visual y ClickGUI.
 - Integrar Arepita (mascota, animaciones e interacción).
 - Añadir pruebas automatizadas y probar el cliente de desarrollo dentro de Minecraft.
