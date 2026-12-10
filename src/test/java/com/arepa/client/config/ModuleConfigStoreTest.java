@@ -129,6 +129,30 @@ class ModuleConfigStoreTest {
     }
 
     @Test
+    void rejectsFractionalSchemaVersions() throws IOException {
+        Path configFile = temporaryDirectory.resolve("fractional-version.json");
+        Files.writeString(configFile,
+                """
+                {
+                  "schemaVersion": 1.5,
+                  "modules": {}
+                }
+                """);
+
+        assertThrows(IOException.class,
+                () -> new ModuleConfigStore(configFile, new ModuleManager()).load());
+    }
+
+    @Test
+    void rejectsMalformedJson() throws IOException {
+        Path configFile = temporaryDirectory.resolve("malformed.json");
+        Files.writeString(configFile, "{ not valid json");
+
+        assertThrows(IOException.class,
+                () -> new ModuleConfigStore(configFile, new ModuleManager()).load());
+    }
+
+    @Test
     void missingFileKeepsDefaultModuleStates() throws IOException {
         ModuleManager manager = new ModuleManager();
         TestModule module = new TestModule("coordinates");
