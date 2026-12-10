@@ -28,11 +28,20 @@ public abstract class Module {
     public final ModuleCategory getCategory() { return category; }
     public final boolean isEnabled() { return enabled; }
 
+    /**
+     * Cambia el estado solo después de que el hook correspondiente termine.
+     * Si un hook falla, el estado lógico anterior se conserva.
+     */
     public final void setEnabled(boolean enabled) {
         if (this.enabled == enabled) return;
-        this.enabled = enabled;
-        if (enabled) onEnable();
-        else onDisable();
+
+        if (enabled) {
+            onEnable();
+            this.enabled = true;
+        } else {
+            onDisable();
+            this.enabled = false;
+        }
     }
 
     protected void onEnable() { }
