@@ -50,7 +50,8 @@ La rama incluye pruebas unitarias JUnit 5. Ejecuta `./gradlew test` (o `gradlew.
 
 ## Estado funcional real
 - Implementado: inicializador Fabric, tecla Right Shift, pantalla inicial básica, `ModuleManager` conectado al entrypoint, abstracción `Module`, categorías y pruebas unitarias JUnit para el registro y ciclo de vida.
-- Pendiente: registrar módulos funcionales, ajustes tipados, persistencia JSON/perfiles, renderizador HUD, editor HUD, ClickGUI y funciones de Arepita.
+- Implementado en la base: almacenamiento JSON versionado para estados habilitados, carga al iniciar y guardado al cerrar; pruebas unitarias para persistencia, validación de esquema y archivos inválidos.
+- Pendiente: registrar módulos funcionales, ajustes tipados por módulo, perfiles múltiples/importación-exportación, renderizador HUD, editor HUD, ClickGUI y funciones de Arepita.
 - La ejecución dentro de un cliente Minecraft real aún necesita prueba manual.
 
 ## Licencia
