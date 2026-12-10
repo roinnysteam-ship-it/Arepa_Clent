@@ -10,6 +10,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
@@ -146,9 +147,9 @@ public final class ModuleConfigStore {
         }
 
         try {
-            return version.getAsInt();
-        } catch (NumberFormatException exception) {
-            throw new IOException("La versión de esquema no es un entero válido", exception);
+            return version.getAsBigDecimal().intValueExact();
+        } catch (ArithmeticException | NumberFormatException exception) {
+            throw new IOException("La versión de esquema debe ser un entero válido", exception);
         }
     }
 }
