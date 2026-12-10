@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "arepa_client",
+  "version": "${version}",
+  "name": "Arepa Client",
+  "description": "Cliente Fabric con identidad venezolana y herramientas legítimas de HUD y personalización.",
+  "authors": [
+    "Arepa Client Team"
+  ],
+  "contact": {
+    "sources": "https://github.com/roinnysteam-ship-it/Arepa_Clent"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.arepa.client.ArepaClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
