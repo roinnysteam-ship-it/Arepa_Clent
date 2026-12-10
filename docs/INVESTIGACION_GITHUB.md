@@ -14,7 +14,7 @@ Rama revisada: `main`
 La estructura actual contiene configuración Gradle/Fabric, workflow de GitHub Actions, Gradle Wrapper 8.14.8, inicializador y pantalla inicial, abstracción de módulos (`Module`), `ModuleCategory` y `ModuleManager`, metadata Fabric y traducciones. El registro de módulos todavía no está conectado al inicializador; tampoco hay persistencia JSON, HUD editor ni ClickGUI completos.
 
 Hallazgos de construcción:
-- Minecraft 1.21.1, Java 21, Yarn 1.21.1+build.3, Fabric Loader 0.20.1, Fabric API 0.116.19+1.21.1 y Loom 1.12.
+- Minecraft 1.21.1, Java 21, Yarn 1.21.1+build.3, Fabric Loader 0.20.1 (mínimo declarado también actualizado), Fabric API 0.116.19+1.21.1 y Loom 1.12.7.
 - El workflow actual usa el Gradle Wrapper 8.14.8 incluido y completó correctamente `clean build` con Java 21 en el run https://github.com/roinnysteam-ship-it/Arepa_Clent/actions/runs/48562690719 (run #19, commit `50d5ccff990cbe69f296012c3d568c9987142bd0`).
 - Ese run subió un artefacto JAR. Esto confirma compilación en CI para ese commit; no confirma todavía que el mod se haya probado dentro de Minecraft.
 - El Gradle Wrapper sí está presente: `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar` y `gradle/wrapper/gradle-wrapper.properties`. El README documenta el uso del Wrapper en Windows y Linux/macOS; no hace falta una instalación global de Gradle.
@@ -73,7 +73,7 @@ https://docs.fabricmc.net/
 
 ## Estado de las decisiones y próximos pasos
 
-La compilación reproducible anterior funcionó con Gradle Wrapper 8.11.1 y Java 21. La rama de mantenimiento actualiza a Gradle 8.14.8, Loom 1.12, Loader 0.20.1 y Fabric API 0.116.19; queda pendiente confirmar el nuevo stack con CI. El siguiente trabajo es conectar el gestor de módulos, añadir persistencia de configuración y después construir el pipeline HUD y el editor. La prueba de arranque en cliente Minecraft real sigue pendiente. No afirmar que el mod funciona en juego hasta completar esa prueba.
+La compilación reproducible anterior funcionó con Gradle Wrapper 8.11.1 y Java 21. La rama de mantenimiento actualiza a Gradle 8.14.8, Loom 1.12.7, Loader 0.20.1 y Fabric API 0.116.19; queda pendiente confirmar el nuevo stack con CI. El siguiente trabajo es conectar el gestor de módulos, añadir persistencia de configuración y después construir el pipeline HUD y el editor. La prueba de arranque en cliente Minecraft real sigue pendiente. No afirmar que el mod funciona en juego hasta completar esa prueba.
 
 
 ## Investigación adicional: HUD, rendimiento y comunidad
